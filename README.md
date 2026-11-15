@@ -2,7 +2,7 @@
 
 Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.): CV joints, drive shafts and tripods. It replaces www.karovira.com.
 
-> **Status: Phase 3 (Public site) is in review.** Phase 1 delivered the scaffold and brand design system. Phase 2 added the Neon database, EN/FA i18n, Auth.js with RBAC and the auth email flows. Phase 3 adds the bilingual public site: home, catalog, product pages, About, Quality and Contact. Ordering, admin tools, order emails and PDFs come in Phases 4 to 7.
+> **Status: Phase 4 (Cart & Checkout) is in review.** Phases 1 to 3 delivered the scaffold, brand system, Neon database, EN/FA i18n, auth with RBAC and the bilingual public site. Phase 4 adds the cart, checkout, order placement and the buyer's Farsi order history. Admin tools, order emails and PDFs come in Phases 5 to 7.
 
 ## Stack
 
@@ -115,6 +115,28 @@ emails/         React Email templates (branded layout, verify, reset)
 public/brand/   optimised brand SVGs + logo-white.png for email
 scripts/brand/  PDF to SVG brand asset pipeline, email PNG export
 ```
+
+## Cart & checkout (Phase 4)
+
+- **Cart:**
+  - Buyers (CUSTOMER role) keep their cart in the database (`Cart`/`CartItem`).
+  - Guests keep a browser-only cart (`localStorage`, no prices) that merges into the account at sign-in.
+  - Staff accounts can't order.
+- **Checkout (`/checkout`):**
+  - Shipping and billing addresses are prefilled from the buyer's saved defaults, plus an optional PO number and notes.
+  - Checkout is blocked while a cart line is unavailable or over stock.
+- **Placing an order (`lib/orders/actions.ts`)** runs in one transaction:
+  - re-prices from the database and refuses if the total changed since the page loaded;
+  - decrements stock with conditional updates, so items can't be oversold;
+  - snapshots SKU, name and price on each line;
+  - numbers the order `VX-<year>-<seq>`;
+  - empties the cart, saves the addresses as defaults and writes an `order.create` audit entry.
+  - A repeat submit of the same checkout (`clientRequestId`) returns the existing order.
+  - Orders are rate-limited to 10 per hour per buyer.
+- **Buyer portal (Farsi):**
+  - `/account` shows recent orders, `/account/orders` lists them all, and `/account/orders/[id]` shows the detail.
+  - "Order again" refills the cart at today's prices.
+- **Order emails and invoices** are Phase 6.
 
 ## Public site (Phase 3)
 

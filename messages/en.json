@@ -214,7 +214,8 @@
       "customers": "Customers",
       "lowStock": "Low stock",
       "role": "Your role"
-    }
+    },
+    "cart": "Cart"
   },
   "NotFound": {
     "title": "Page not found",
@@ -287,8 +288,6 @@
     "signInForPrice": "Sign in to see trade pricing",
     "noAccount": "No trade account yet?",
     "openAccount": "Open one",
-    "addToOrder": "Add to order",
-    "orderingSoon": "Online ordering opens soon.",
     "related": "More {category}",
     "imageAlt": "{name}, line drawing"
   },
@@ -365,5 +364,134 @@
     "tradeTitle": "Trade customers",
     "tradeBody": "Already have an account? Sign in to see prices and order online.",
     "companyTitle": "KaroVira Intl. P.S."
+  },
+  "Cart": {
+    "metaTitle": "Your cart",
+    "title": "Your cart",
+    "label": "Cart",
+    "labelWithCount": "{count, plural, =0 {Cart, empty} one {Cart, # item} other {Cart, # items}}",
+    "emptyTitle": "Your cart is empty",
+    "emptyBody": "Browse the catalog to add parts to your order.",
+    "browse": "Browse the catalog",
+    "product": "Product",
+    "unitPrice": "Unit price",
+    "quantity": "Quantity",
+    "lineTotal": "Total",
+    "remove": "Remove",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "quantityFor": "Quantity for {name}",
+    "summary": "Order summary",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "shipping": "Shipping",
+    "total": "Total",
+    "free": "Free",
+    "checkout": "Proceed to checkout",
+    "continue": "Continue shopping",
+    "issues": {
+      "unavailable": "No longer available. Remove it to continue.",
+      "insufficient_stock": "Only {stock} available. Lower the quantity to continue."
+    },
+    "fixIssues": "Fix the highlighted items before checking out.",
+    "guestTitle": "Sign in to see prices and check out",
+    "guestBody": "Items you add are saved in this browser until you sign in. Trade prices are shown to account holders only.",
+    "signIn": "Sign in",
+    "register": "Open a trade account",
+    "staffNote": "Staff accounts can't place orders. Sign in with a buyer account to order.",
+    "outOfStock": "Out of stock"
+  },
+  "AddToCart": {
+    "quantity": "Quantity",
+    "add": "Add to order",
+    "added": "Added to your cart.",
+    "viewCart": "View cart",
+    "savedLocally": "Saved to your cart. Sign in to see prices and check out.",
+    "staff": "Staff accounts can't place orders.",
+    "errors": {
+      "unavailable": "This part is no longer available.",
+      "unknown": "Couldn't add to the cart. Please try again."
+    }
+  },
+  "Checkout": {
+    "metaTitle": "Checkout",
+    "title": "Checkout",
+    "shipping": "Shipping address",
+    "billing": "Billing address",
+    "sameAsShipping": "Billing address is the same as shipping",
+    "fields": {
+      "fullName": "Full name",
+      "company": "Company",
+      "line1": "Address",
+      "line2": "Address line 2",
+      "city": "City",
+      "region": "Province / region",
+      "postalCode": "Postal code",
+      "country": "Country",
+      "phone": "Phone",
+      "optional": "optional"
+    },
+    "details": "Order details",
+    "poNumber": "PO number",
+    "notes": "Order notes",
+    "notesHint": "Delivery instructions or anything else we should know.",
+    "review": "Review your order",
+    "place": "Place order",
+    "errors": {
+      "empty": "Your cart is empty.",
+      "prices_changed": "Prices or availability changed since you opened checkout. Review the updated order and place it again.",
+      "insufficient_stock": "Not enough stock for: {skus}. Update your cart and try again.",
+      "rate_limited": "Too many orders in a short time. Please try again later.",
+      "unknown": "We couldn't place your order. Please try again."
+    }
+  },
+  "Confirmation": {
+    "metaTitle": "Order received",
+    "title": "Order received",
+    "body": "Thank you. Order {number} has been received and is waiting for confirmation from our sales team.",
+    "viewOrder": "View the order in your account",
+    "continue": "Continue shopping",
+    "number": "Order number"
+  },
+  "Orders": {
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "shop": "Shop the catalog",
+    "title": "My orders",
+    "empty": "You haven't placed any orders yet.",
+    "number": "Order",
+    "date": "Date",
+    "status": "Status",
+    "items": "Items",
+    "total": "Total",
+    "view": "View",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "detailTitle": "Order {number}",
+    "placedOn": "Placed on {date}",
+    "lines": "Items",
+    "sku": "Part no.",
+    "quantity": "Qty",
+    "unitPrice": "Unit price",
+    "lineTotal": "Total",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "shipping": "Shipping",
+    "shipTo": "Shipping address",
+    "billTo": "Billing address",
+    "poNumber": "PO number",
+    "notes": "Notes",
+    "reorder": "Order again",
+    "invoiceSoon": "Invoice downloads arrive in a later update.",
+    "back": "All orders",
+    "recent": "Recent orders",
+    "viewAll": "View all orders",
+    "statuses": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "PROCESSING": "Processing",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    }
   }
 }

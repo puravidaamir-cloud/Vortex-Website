@@ -259,6 +259,9 @@ model Address {
 model Order {
   id              String      @id @default(cuid())
   orderNumber     String      @unique
+  /// Random id generated when the checkout page loads. A repeated submit
+  /// (double click, retry) finds the existing order instead of creating a second.
+  clientRequestId String?     @unique
   userId          String
   status          OrderStatus @default(PENDING)
   currency        String      @default("USD") @db.Char(3)
@@ -297,6 +300,13 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
+}
+
+/// Per-year counter behind order numbers (VX-2026-000001). Incremented
+/// atomically inside the order transaction.
+model OrderSequence {
+  year  Int @id
+  value Int @default(0)
 }
 
 /// Server-side cart for signed-in buyers (brief §7). Guests use localStorage.

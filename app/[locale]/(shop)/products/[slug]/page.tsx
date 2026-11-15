@@ -164,7 +164,14 @@ async function ProductContent({ params }: Pick<PageProps<"/[locale]/products/[sl
             </div>
           )}
           <Suspense fallback={<PriceGateSkeleton />}>
-            <PriceGate locale={locale} slug={slug} price={product.price} currency={product.currency} />
+            <PriceGate
+              locale={locale}
+              productId={product.id}
+              slug={slug}
+              price={product.price}
+              currency={product.currency}
+              availability={product.availability}
+            />
           </Suspense>
         </div>
       </div>

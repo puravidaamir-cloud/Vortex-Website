@@ -7,6 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { homeForRole } from "@/lib/auth/routes";
 import { getSessionUser } from "@/lib/auth/session";
+import { CartButton, GuestCartMerge } from "@/components/cart/CartButton";
+import { getCartCount } from "@/lib/cart/queries";
 
 export async function SiteHeader() {
   const [t, tNav] = await Promise.all([getTranslations("Site"), getTranslations("Nav")]);
@@ -35,6 +37,9 @@ export async function SiteHeader() {
           <Suspense fallback={<LanguageSwitcherFallback />}>
             <LanguageSwitcher />
           </Suspense>
+          <Suspense fallback={<span className="block size-10" aria-hidden />}>
+            <HeaderCart />
+          </Suspense>
           <div className="hidden sm:block">
             <Suspense fallback={<span className="block h-9 w-28" aria-hidden />}>
               <AccountLink label={t("login")} />
@@ -48,6 +53,22 @@ export async function SiteHeader() {
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * Cart badge. Buyers see their account cart (and any guest cart is merged in
+ * at sign-in); guests see the browser cart; staff don't order, so no cart.
+ */
+async function HeaderCart() {
+  const user = await getSessionUser();
+  if (!user) return <CartButton serverCount={null} />;
+  if (user.role !== "CUSTOMER") return null;
+  return (
+    <>
+      <CartButton serverCount={await getCartCount(user.id)} />
+      <GuestCartMerge />
+    </>
   );
 }
 
