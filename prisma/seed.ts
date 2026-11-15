@@ -1,8 +1,14 @@
 /**
- * Development seed: 3 categories, 12 products (EN + FA), 1 admin, 1 employee,
- * 2 customers, default settings. Idempotent: safe to run repeatedly
- * (`npm run db:seed`). Re-running resets seeded product fields and the seed
- * users' passwords/roles to the values below.
+ * Seed: the real Vortex catalog from the stock report
+ * `pdf-source/موجودی ورتکس به تاریخ 1405.08.11.pdf` (22 items, stock from the
+ * «کلی» column), categories, 1 admin, 1 employee, 2 customers, default settings.
+ *
+ * Idempotent (`npm run db:seed`):
+ *  - New products are created with their stock and NO price (staff set prices in /admin).
+ *  - Re-running updates names, specs and categories, but never overwrites a
+ *    price or stock level staff have since changed.
+ *  - Products not in this list (e.g. the earlier placeholders) are deactivated,
+ *    not deleted, because past orders reference them.
  *
  * Passwords come from SEED_ADMIN_PASSWORD / SEED_EMPLOYEE_PASSWORD /
  * SEED_CUSTOMER_PASSWORD in .env.local, never from source.
@@ -15,19 +21,17 @@ import { Locale, PrismaClient, Role, type Prisma } from "../lib/generated/prisma
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const connectionString =
-  process.env.DATABASE_URL_UNPOOLED ?? process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+const connectionString = process.env.DATABASE_URL_UNPOOLED ?? process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 if (!connectionString) throw new Error("No database URL. Run `neon env pull` first.");
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: withVerifiedSsl(connectionString) }) });
 
 const BCRYPT_COST = 12; // brief §5
+const CURRENCY = "IRR";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
-  if (!value || value.length < 12) {
-    throw new Error(`${name} must be set in .env.local (12+ characters) before seeding.`);
-  }
+  if (!value || value.length < 12) throw new Error(`${name} must be set in .env.local (12+ characters) before seeding.`);
   return value;
 }
 
@@ -37,8 +41,8 @@ const categories = [
   {
     slug: "cv-joints",
     sortOrder: 1,
-    en: { name: "CV Joints", description: "Outer and inner constant-velocity joints, supplied as complete fitting kits." },
-    fa: { name: "سرپلوس", description: "سرپلوس چرخ و گیربکس، به‌صورت کیت کامل نصب." },
+    en: { name: "CV Joints", description: "Outer CV joints and inner joint housings for popular passenger cars." },
+    fa: { name: "سرپلوس و مشعلی", description: "سرپلوس چرخ و مشعلی پلوس (سمت گیربکس) برای خودروهای سواری پرطرفدار." },
   },
   {
     slug: "drive-shafts",
@@ -49,132 +53,132 @@ const categories = [
   {
     slug: "tripods",
     sortOrder: 3,
-    en: { name: "Tripods", description: "Tripod joints with needle-roller bearings for inner CV joints." },
-    fa: { name: "سه‌شاخه", description: "سه‌شاخه پلوس با رولبرینگ سوزنی برای سرپلوس گیربکس." },
+    en: { name: "Tripods", description: "Tripod joints by spline count and diameter." },
+    fa: { name: "سه‌شاخه", description: "سه‌شاخه پلوس بر اساس تعداد خار و قطر." },
+  },
+  {
+    slug: "brake-pads",
+    sortOrder: 4,
+    en: { name: "Brake Pads", description: "Front brake pads." },
+    fa: { name: "لنت ترمز", description: "لنت ترمز جلو." },
+  },
+  {
+    slug: "couplings",
+    sortOrder: 5,
+    en: { name: "Couplings", description: "Propeller shaft couplings." },
+    fa: { name: "کوپلینگ گاردان", description: "کوپلینگ گاردان." },
   },
 ] as const;
 
 type CategorySlug = (typeof categories)[number]["slug"];
 
-// ─── Products ───────────────────────────────────────────────────────────────
+// ─── Products (stock report 1405/08/11) ─────────────────────────────────────
 
-const CV_KIT_EN =
-  "Complete kit: joint, boot, clamps, 90 g grease, snap ring and axle nut. IATF 16949 certified manufacturing.";
-const CV_KIT_FA =
-  "کیت کامل: سرپلوس، گردگیر، بست، گریس ۹۰ گرمی، خار و مهره سر پلوس. تولید با گواهی IATF 16949.";
-const SHAFT_EN = "Complete drive shaft assembly with both joints, boots and clamps fitted. Pre-greased, ready to install.";
-const SHAFT_FA = "پلوس کامل با هر دو سرپلوس، گردگیر و بست نصب‌شده. گریس‌کاری‌شده و آماده نصب.";
-const TRIPOD_EN = "Tripod joint with needle-roller bearings and retaining clip. Supplied with boot and clamps.";
-const TRIPOD_FA = "سه‌شاخه پلوس با رولبرینگ سوزنی و خار نگهدارنده، همراه با گردگیر و بست.";
+const DESC = {
+  outer: {
+    en: "Outer CV joint kit: joint, boot, clamps, 90 g grease, snap ring and axle nut. IATF 16949 certified manufacturing.",
+    fa: "کیت سرپلوس چرخ: سرپلوس، گردگیر، بست، گریس ۹۰ گرمی، خار و مهره سر پلوس. تولید با گواهی IATF 16949.",
+  },
+  inner: { en: "Inner CV joint housing (gearbox side).", fa: "مشعلی پلوس، سمت گیربکس." },
+  tripod: { en: "Tripod joint for the inner CV joint.", fa: "سه‌شاخه پلوس برای سرپلوس سمت گیربکس." },
+  pads: { en: "Front brake pads.", fa: "لنت ترمز جلو." },
+  coupling: { en: "Propeller shaft coupling for the SAIPA Arisan pickup.", fa: "کوپلینگ گاردان برای وانت آریسان." },
+} as const;
+
+const PRIDE = { make: "SAIPA", model: "Pride", years: "" };
+const TIBA = { make: "SAIPA", model: "Tiba", years: "" };
+const P405 = { make: "Peugeot", model: "405", years: "" };
+const P206 = { make: "Peugeot", model: "206", years: "" };
+const SAMAND = { make: "IKCO", model: "Samand", years: "" };
+const ARISAN = { make: "SAIPA", model: "Arisan", years: "" };
 
 type SeedProduct = {
   sku: string;
   slug: string;
   category: CategorySlug;
+  desc: keyof typeof DESC;
   en: string;
   fa: string;
-  price: string;
   stock: number;
   featured?: boolean;
+  certified?: boolean;
   specs: Prisma.InputJsonObject;
   fitment: { make: string; model: string; years: string }[];
 };
 
 const products: SeedProduct[] = [
-  // CV joints
-  {
-    sku: "VX-CV-1001", slug: "outer-cv-joint-peugeot-405-abs", category: "cv-joints",
-    en: "Outer CV Joint – Peugeot 405 / Pars (ABS)", fa: "سرپلوس چرخ پژو ۴۰۵ / پارس (ABS دار)",
-    price: "18.50", stock: 420, featured: true,
-    specs: { position: "outer", outerSplines: 22, innerSplines: 25, absTeeth: 29, sealDiameterMm: 56, threadSize: "M20x1.5" },
-    fitment: [{ make: "Peugeot", model: "405", years: "1992–2020" }, { make: "IKCO", model: "Pars", years: "2001–2020" }],
-  },
-  {
-    sku: "VX-CV-1002", slug: "outer-cv-joint-peugeot-206", category: "cv-joints",
-    en: "Outer CV Joint – Peugeot 206", fa: "سرپلوس چرخ پژو ۲۰۶",
-    price: "16.90", stock: 310, featured: true,
-    specs: { position: "outer", outerSplines: 22, innerSplines: 25, absTeeth: 0, sealDiameterMm: 52, threadSize: "M20x1.5" },
-    fitment: [{ make: "Peugeot", model: "206", years: "2001–2022" }],
-  },
-  {
-    sku: "VX-CV-1003", slug: "outer-cv-joint-saipa-pride", category: "cv-joints",
-    en: "Outer CV Joint – SAIPA Pride", fa: "سرپلوس چرخ پراید",
-    price: "12.40", stock: 650,
-    specs: { position: "outer", outerSplines: 23, innerSplines: 20, absTeeth: 0, sealDiameterMm: 50, threadSize: "M18x1.5" },
-    fitment: [{ make: "SAIPA", model: "Pride", years: "1993–2020" }, { make: "SAIPA", model: "Tiba", years: "2009–2022" }],
-  },
-  {
-    sku: "VX-CV-1004", slug: "outer-cv-joint-renault-logan", category: "cv-joints",
-    en: "Outer CV Joint – Renault Logan (L90)", fa: "سرپلوس چرخ رنو L90",
-    price: "17.80", stock: 8,
-    specs: { position: "outer", outerSplines: 23, innerSplines: 21, absTeeth: 44, sealDiameterMm: 54, threadSize: "M20x1.5" },
-    fitment: [{ make: "Renault", model: "Logan / Tondar 90", years: "2007–2022" }],
-  },
-  {
-    sku: "VX-CV-2001", slug: "inner-cv-joint-ikco-samand", category: "cv-joints",
-    en: "Inner CV Joint – IKCO Samand", fa: "سرپلوس گیربکس سمند",
-    price: "21.60", stock: 190,
-    specs: { position: "inner", outerSplines: 25, innerSplines: 25, absTeeth: 0, sealDiameterMm: 78, threadSize: "—" },
-    fitment: [{ make: "IKCO", model: "Samand", years: "2002–2020" }, { make: "IKCO", model: "Soren", years: "2008–2020" }],
-  },
-  // Drive shafts
-  {
-    sku: "VX-DS-3001", slug: "drive-shaft-left-peugeot-405", category: "drive-shafts",
-    en: "Drive Shaft Assembly, Left – Peugeot 405", fa: "پلوس کامل چپ پژو ۴۰۵",
-    price: "64.00", stock: 75, featured: true,
-    specs: { side: "left", lengthMm: 612, outerSplines: 22, innerSplines: 25, absTeeth: 29 },
-    fitment: [{ make: "Peugeot", model: "405", years: "1992–2020" }, { make: "IKCO", model: "Pars", years: "2001–2020" }],
-  },
-  {
-    sku: "VX-DS-3002", slug: "drive-shaft-right-peugeot-405", category: "drive-shafts",
-    en: "Drive Shaft Assembly, Right – Peugeot 405", fa: "پلوس کامل راست پژو ۴۰۵",
-    price: "72.00", stock: 60,
-    specs: { side: "right", lengthMm: 918, outerSplines: 22, innerSplines: 25, absTeeth: 29 },
-    fitment: [{ make: "Peugeot", model: "405", years: "1992–2020" }, { make: "IKCO", model: "Pars", years: "2001–2020" }],
-  },
-  {
-    sku: "VX-DS-3003", slug: "drive-shaft-left-saipa-pride", category: "drive-shafts",
-    en: "Drive Shaft Assembly, Left – SAIPA Pride", fa: "پلوس کامل چپ پراید",
-    price: "48.50", stock: 0,
-    specs: { side: "left", lengthMm: 585, outerSplines: 23, innerSplines: 20, absTeeth: 0 },
-    fitment: [{ make: "SAIPA", model: "Pride", years: "1993–2020" }],
-  },
-  {
-    sku: "VX-DS-3004", slug: "drive-shaft-right-renault-logan", category: "drive-shafts",
-    en: "Drive Shaft Assembly, Right – Renault Logan (L90)", fa: "پلوس کامل راست رنو L90",
-    price: "69.90", stock: 42,
-    specs: { side: "right", lengthMm: 874, outerSplines: 23, innerSplines: 21, absTeeth: 44 },
-    fitment: [{ make: "Renault", model: "Logan / Tondar 90", years: "2007–2022" }],
-  },
-  // Tripods
-  {
-    sku: "VX-TR-4001", slug: "tripod-joint-peugeot-405-samand", category: "tripods",
-    en: "Tripod Joint – Peugeot 405 / Samand", fa: "سه‌شاخه پلوس پژو ۴۰۵ / سمند",
-    price: "9.80", stock: 880, featured: true,
-    specs: { splines: 25, rollerDiameterMm: 37, boreDiameterMm: 24 },
-    fitment: [{ make: "Peugeot", model: "405", years: "1992–2020" }, { make: "IKCO", model: "Samand", years: "2002–2020" }],
-  },
-  {
-    sku: "VX-TR-4002", slug: "tripod-joint-peugeot-206", category: "tripods",
-    en: "Tripod Joint – Peugeot 206", fa: "سه‌شاخه پلوس پژو ۲۰۶",
-    price: "9.20", stock: 540,
-    specs: { splines: 25, rollerDiameterMm: 35, boreDiameterMm: 23 },
-    fitment: [{ make: "Peugeot", model: "206", years: "2001–2022" }],
-  },
-  {
-    sku: "VX-TR-4003", slug: "tripod-joint-saipa-pride", category: "tripods",
-    en: "Tripod Joint – SAIPA Pride", fa: "سه‌شاخه پلوس پراید",
-    price: "7.40", stock: 5,
-    specs: { splines: 20, rollerDiameterMm: 33, boreDiameterMm: 21 },
-    fitment: [{ make: "SAIPA", model: "Pride", years: "1993–2020" }],
-  },
+  // Outer CV joints — سرپلوس (بیرونی)
+  { sku: "VX-CVO-2001", slug: "outer-cv-joint-pride-20", category: "cv-joints", desc: "outer", certified: true,
+    en: "Outer CV Joint – Pride, 20 splines", fa: "سرپلوس (بیرونی) ۲۰ خار پراید", stock: 210,
+    specs: { position: "outer", splines: 20 }, fitment: [PRIDE] },
+  { sku: "VX-CVO-2002", slug: "outer-cv-joint-405-22-abs", category: "cv-joints", desc: "outer", certified: true, featured: true,
+    en: "Outer CV Joint – Peugeot 405, 22 splines, ABS", fa: "سرپلوس (بیرونی) ۲۲ خار وسط ABS پژو ۴۰۵", stock: 1070,
+    specs: { position: "outer", splines: 22, abs: "yes" }, fitment: [P405] },
+  // Inner CV joints — مشعلی پلوس (درونی)
+  { sku: "VX-CVI-3001", slug: "inner-cv-joint-19-abs", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint, 19 splines, ABS", fa: "مشعلی پلوس (درونی) ۱۹ خار ABS", stock: 750,
+    specs: { position: "inner", splines: 19, abs: "yes" }, fitment: [] },
+  { sku: "VX-CVI-3002", slug: "inner-cv-joint-pride-20-abs", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint – Pride, 20 splines, ABS", fa: "مشعلی پلوس (درونی) ۲۰ خار ABS پراید", stock: 940,
+    specs: { position: "inner", splines: 20, abs: "yes" }, fitment: [PRIDE] },
+  { sku: "VX-CVI-3003", slug: "inner-cv-joint-tiba-20-abs", category: "cv-joints", desc: "inner", certified: true, featured: true,
+    en: "Inner CV Joint – Tiba, 20 splines, ABS", fa: "مشعلی پلوس (درونی) ۲۰ خار ABS تیبا", stock: 1510,
+    specs: { position: "inner", splines: 20, abs: "yes" }, fitment: [TIBA] },
+  { sku: "VX-CVI-3004", slug: "inner-cv-joint-206-21-left", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint – Peugeot 206, 21 splines, left", fa: "مشعلی پلوس (درونی) پژو ۲۰۶ ۲۱ خار چپ", stock: 680,
+    specs: { position: "inner", splines: 21, side: "left" }, fitment: [P206] },
+  { sku: "VX-CVI-3005", slug: "inner-cv-joint-206-21-right", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint – Peugeot 206, 21 splines, right", fa: "مشعلی پلوس (درونی) پژو ۲۰۶ ۲۱ خار راست", stock: 740,
+    specs: { position: "inner", splines: 21, side: "right" }, fitment: [P206] },
+  { sku: "VX-CVI-3006", slug: "inner-cv-joint-405-24-left", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint – Peugeot 405, 24 splines, left", fa: "مشعلی پلوس (درونی) پژو ۴۰۵ ۲۴ خار چپ", stock: 452,
+    specs: { position: "inner", splines: 24, side: "left" }, fitment: [P405] },
+  { sku: "VX-CVI-3007", slug: "inner-cv-joint-405-34-left", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint – Peugeot 405, 34 splines, left", fa: "مشعلی پلوس (درونی) پژو ۴۰۵ ۳۴ خار چپ", stock: 940,
+    specs: { position: "inner", splines: 34, side: "left" }, fitment: [P405] },
+  { sku: "VX-CVI-3008", slug: "inner-cv-joint-405-34-right", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint – Peugeot 405, 34 splines, right", fa: "مشعلی پلوس (درونی) پژو ۴۰۵ ۳۴ خار راست", stock: 840,
+    specs: { position: "inner", splines: 34, side: "right" }, fitment: [P405] },
+  { sku: "VX-CVI-3009", slug: "inner-cv-joint-samand-right", category: "cv-joints", desc: "inner", certified: true,
+    en: "Inner CV Joint – Samand, right", fa: "مشعلی پلوس (درونی) سمند راست", stock: 914,
+    specs: { position: "inner", side: "right" }, fitment: [SAMAND] },
+  // Tripods — سه‌شاخه پلوس (spline count, diameter in mm)
+  { sku: "VX-TR-4101", slug: "tripod-pride-19-abs-29-2", category: "tripods", desc: "tripod", certified: true,
+    en: "Tripod Joint – Pride, 19 splines, ABS, 29.2 mm", fa: "سه‌شاخه پلوس پراید ۱۹ خار ABS ‏۲۹٫۲", stock: 2306,
+    specs: { splines: 19, abs: "yes", diameterMm: 29.2 }, fitment: [PRIDE] },
+  { sku: "VX-TR-4102", slug: "tripod-pride-20-27-8", category: "tripods", desc: "tripod", certified: true, featured: true,
+    en: "Tripod Joint – Pride, 20 splines, 27.8 mm", fa: "سه‌شاخه پلوس پراید ۲۰ خار ‏۲۷٫۸", stock: 7272,
+    specs: { splines: 20, diameterMm: 27.8 }, fitment: [PRIDE] },
+  { sku: "VX-TR-4103", slug: "tripod-pride-20-abs-29-2", category: "tripods", desc: "tripod", certified: true,
+    en: "Tripod Joint – Pride, 20 splines, ABS, 29.2 mm", fa: "سه‌شاخه پلوس پراید ۲۰ خار ABS ‏۲۹٫۲", stock: 2160,
+    specs: { splines: 20, abs: "yes", diameterMm: 29.2 }, fitment: [PRIDE] },
+  { sku: "VX-TR-4104", slug: "tripod-405-22-32-5", category: "tripods", desc: "tripod", certified: true,
+    en: "Tripod Joint – Peugeot 405, 22 splines, 32.5 mm", fa: "سه‌شاخه پلوس پژو ۴۰۵ ۲۲ خار ‏۳۲٫۵", stock: 2736,
+    specs: { splines: 22, diameterMm: 32.5 }, fitment: [P405] },
+  { sku: "VX-TR-4105", slug: "tripod-405-24-35", category: "tripods", desc: "tripod", certified: true,
+    en: "Tripod Joint – Peugeot 405, 24 splines, 35 mm", fa: "سه‌شاخه پلوس پژو ۴۰۵ ۲۴ خار ۳۵", stock: 360,
+    specs: { splines: 24, diameterMm: 35 }, fitment: [P405] },
+  { sku: "VX-TR-4106", slug: "tripod-405-24-34-4", category: "tripods", desc: "tripod", certified: true,
+    en: "Tripod Joint – Peugeot 405, 24 splines, 34.4 mm", fa: "سه‌شاخه پلوس پژو ۴۰۵ ۲۴ خار ‏۳۴٫۴", stock: 72,
+    specs: { splines: 24, diameterMm: 34.4 }, fitment: [P405] },
+  { sku: "VX-TR-4107", slug: "tripod-405-34-33", category: "tripods", desc: "tripod", certified: true,
+    en: "Tripod Joint – Peugeot 405, 34 splines, 33 mm", fa: "سه‌شاخه پلوس پژو ۴۰۵ ۳۴ خار ۳۳", stock: 612,
+    specs: { splines: 34, diameterMm: 33 }, fitment: [P405] },
+  { sku: "VX-TR-4108", slug: "tripod-405-34-37-1", category: "tripods", desc: "tripod", certified: true,
+    en: "Tripod Joint – Peugeot 405, 34 splines, 37.1 mm", fa: "سه‌شاخه پلوس پژو ۴۰۵ ۳۴ خار ‏۳۷٫۱", stock: 216,
+    specs: { splines: 34, diameterMm: 37.1 }, fitment: [P405] },
+  // Propeller shaft coupling — کوپلینگ گاردان
+  { sku: "VX-CP-5001", slug: "propeller-shaft-coupling-arisan", category: "couplings", desc: "coupling",
+    en: "Propeller Shaft Coupling – SAIPA Arisan", fa: "کوپلینگ گاردان آریسان", stock: 780,
+    specs: {}, fitment: [ARISAN] },
+  // Brake pads — لنت ترمز
+  { sku: "VX-BP-6001", slug: "front-brake-pads-pride", category: "brake-pads", desc: "pads",
+    en: "Front Brake Pads – Kia Pride", fa: "لنت ترمز جلو کیا پراید", stock: 920,
+    specs: { position: "front" }, fitment: [PRIDE] },
+  { sku: "VX-BP-6002", slug: "front-brake-pads-405", category: "brake-pads", desc: "pads", featured: true,
+    en: "Front Brake Pads – Peugeot 405", fa: "لنت ترمز جلو پژو ۴۰۵", stock: 740,
+    specs: { position: "front" }, fitment: [P405] },
 ];
-
-const descriptions: Record<CategorySlug, { en: string; fa: string }> = {
-  "cv-joints": { en: CV_KIT_EN, fa: CV_KIT_FA },
-  "drive-shafts": { en: SHAFT_EN, fa: SHAFT_FA },
-  tripods: { en: TRIPOD_EN, fa: TRIPOD_FA },
-};
 
 // ─── Users ──────────────────────────────────────────────────────────────────
 
@@ -195,7 +199,6 @@ const users = [
 // ─── Run ────────────────────────────────────────────────────────────────────
 
 async function main() {
-  // Hash once per distinct password (bcrypt cost 12 is deliberately slow).
   const hashes = new Map<string, string>();
   for (const u of users) {
     if (!hashes.has(u.passwordEnv)) hashes.set(u.passwordEnv, await hash(requireEnv(u.passwordEnv), BCRYPT_COST));
@@ -219,28 +222,37 @@ async function main() {
   for (const p of products) {
     const categoryId = categoryIds.get(p.category);
     if (!categoryId) throw new Error(`Unknown category ${p.category}`);
-    const data = {
+    const descriptive = {
       slug: p.slug,
       name: p.en,
-      description: descriptions[p.category].en,
+      description: DESC[p.desc].en,
       categoryId,
       specs: p.specs,
       fitment: p.fitment,
-      certifications: ["IATF 16949"],
-      price: p.price,
-      currency: "USD",
-      stock: p.stock,
+      certifications: p.certified ? ["IATF 16949"] : [],
+      currency: CURRENCY,
       active: true,
       featured: p.featured ?? false,
     };
-    const row = await db.product.upsert({ where: { sku: p.sku }, create: { sku: p.sku, ...data }, update: data });
-    const fa = { name: p.fa, description: descriptions[p.category].fa };
+    const row = await db.product.upsert({
+      where: { sku: p.sku },
+      // Price starts empty; stock from the report. Neither is touched on re-runs.
+      create: { sku: p.sku, ...descriptive, price: null, stock: p.stock },
+      update: descriptive,
+    });
+    const fa = { name: p.fa, description: DESC[p.desc].fa };
     await db.productTranslation.upsert({
       where: { productId_locale: { productId: row.id, locale: Locale.fa } },
       create: { productId: row.id, locale: Locale.fa, ...fa },
       update: fa,
     });
   }
+
+  // Retire anything not in the report (earlier placeholders). Kept for order history.
+  const retired = await db.product.updateMany({
+    where: { sku: { notIn: products.map((p) => p.sku) }, active: true },
+    data: { active: false, featured: false },
+  });
 
   for (const u of users) {
     const passwordHash = hashes.get(u.passwordEnv);
@@ -258,36 +270,43 @@ async function main() {
     const user = await db.user.upsert({ where: { email: u.email }, create: { email: u.email, ...data }, update: data });
 
     if (u.role === Role.CUSTOMER && (await db.address.count({ where: { userId: user.id } })) === 0) {
+      const tehran = u.email === "buyer@vortex.test";
       const base = {
         userId: user.id,
         fullName: u.name,
         company: data.company,
         phone: data.phone,
         isDefault: true,
-        line1: u.email === "buyer@vortex.test" ? "No. 12, Azadi St." : "No. 48, Chaharbagh Blvd.",
-        city: u.email === "buyer@vortex.test" ? "Tehran" : "Isfahan",
-        postalCode: u.email === "buyer@vortex.test" ? "1458889941" : "8174673111",
+        line1: tehran ? "No. 12, Azadi St." : "No. 48, Chaharbagh Blvd.",
+        city: tehran ? "Tehran" : "Isfahan",
+        postalCode: tehran ? "1458889941" : "8174673111",
         country: "IR",
       };
       await db.address.createMany({ data: [{ ...base, type: "SHIPPING" }, { ...base, type: "BILLING" }] });
     }
   }
 
-  // Settings: create defaults only; never overwrite values staff have edited.
-  const settings: { key: string; value: Prisma.InputJsonValue }[] = [
+  // Settings: create defaults; never overwrite values staff have edited,
+  // except moving the commerce currency to IRR (decided 2026-11-15).
+  const settings: { key: string; value: Prisma.InputJsonObject }[] = [
     { key: "company", value: { legalName: "KaroVira Intl. P.S.", brand: "Vortex", email: "", phone: "", address: "" } },
     {
       key: "notifications",
       value: { staffEmails: (process.env.STAFF_NOTIFICATION_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean) },
     },
-    { key: "commerce", value: { currency: "USD", taxRatePercent: 0, flatShipping: "0.00", lowStockThreshold: 10 } },
+    { key: "commerce", value: { currency: CURRENCY, taxRatePercent: "0", flatShipping: "0" } },
   ];
   for (const s of settings) {
-    await db.setting.upsert({ where: { key: s.key }, create: s, update: {} });
+    const existing = await db.setting.findUnique({ where: { key: s.key } });
+    if (!existing) await db.setting.create({ data: s });
+    else if (s.key === "commerce") {
+      const current = existing.value && typeof existing.value === "object" && !Array.isArray(existing.value) ? existing.value : {};
+      await db.setting.update({ where: { key: s.key }, data: { value: { ...current, currency: CURRENCY } } });
+    }
   }
 
-  const [cats, prods, people] = await Promise.all([db.category.count(), db.product.count(), db.user.count()]);
-  process.stdout.write(`Seeded: ${cats} categories, ${prods} products, ${people} users.\n`);
+  const [cats, active, people] = await Promise.all([db.category.count(), db.product.count({ where: { active: true } }), db.user.count()]);
+  process.stdout.write(`Seeded: ${cats} categories, ${active} active products (${retired.count} retired), ${people} users.\n`);
 }
 
 main()

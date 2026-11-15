@@ -10,7 +10,7 @@ export async function ProductCard({ product, headingLevel = "h3" }: { product: C
   const Heading = headingLevel;
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-foreground/10 transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring">
-      <ProductVisual sku={product.sku} alt={tProduct("imageAlt", { name: product.name })} />
+      <ProductVisual sku={product.sku} image={product.images[0]} alt={product.images[0] ? product.name : tProduct("imageAlt", { name: product.name })} />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="eyebrow">{product.category.name}</p>
         <Heading className="font-display text-lg leading-snug font-semibold text-navy">

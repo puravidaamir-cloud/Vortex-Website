@@ -44,15 +44,17 @@ export async function getCartView(userId: string, locale: AppLocale): Promise<Ca
   ]);
   const items = cart?.items ?? [];
   const lines: CartLine[] = items.map(({ product: p, quantity }) => {
-    const issue: CartIssue | null = !p.active || p.stock <= 0 ? "unavailable" : quantity > p.stock ? "insufficient_stock" : null;
+    const issue: CartIssue | null =
+      !p.active || p.stock <= 0 || p.price === null ? "unavailable" : quantity > p.stock ? "insufficient_stock" : null;
+    const price = p.price?.toFixed(2) ?? "0.00";
     return {
       productId: p.id,
       slug: p.slug,
       sku: p.sku,
       name: p.translations[0]?.name ?? p.name,
       quantity,
-      unitPrice: p.price.toFixed(2),
-      lineTotal: lineTotal(p.price, quantity).toFixed(2),
+      unitPrice: price,
+      lineTotal: lineTotal(price, quantity).toFixed(2),
       currency: p.currency,
       availability: p.stock <= 0 ? "out_of_stock" : p.stock <= LOW_STOCK_THRESHOLD ? "low_stock" : "in_stock",
       stock: p.stock,

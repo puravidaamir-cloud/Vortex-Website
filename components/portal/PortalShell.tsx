@@ -9,12 +9,14 @@ import { PORTAL_LOCALE } from "@/i18n/routing";
 import { signOutAction } from "@/lib/auth/actions";
 import { requirePortalUser } from "@/lib/auth/session";
 import type { Portal } from "@/lib/auth/routes";
+import { AdminNav } from "@/components/admin/AdminNav";
+import type { AdminArea } from "@/lib/admin/guard";
 
 /**
  * Navy portal chrome. The header's user block reads the session, so it streams
  * in behind Suspense and the rest of the shell renders at once.
  */
-export async function PortalShell({ portal, active, children }: { portal: Portal; active?: "dashboard" | "orders"; children: ReactNode }) {
+export async function PortalShell({ portal, active, children }: { portal: Portal; active?: AdminArea | "dashboard" | "orders"; children: ReactNode }) {
   const [t, tOrders] = await Promise.all([getTranslations("Portal"), getTranslations("Orders")]);
   // Buyer portal sub-navigation. Shop and cart are on the public site, in Farsi to match.
   const accountNav = [
@@ -56,6 +58,13 @@ export async function PortalShell({ portal, active, children }: { portal: Portal
               </li>
             ))}
           </ul>
+        </nav>
+      )}
+      {portal === "admin" && (
+        <nav aria-label={t("admin.nav")} className="border-b bg-white">
+          <Suspense fallback={<div className="h-11" aria-hidden />}>
+            <AdminNav active={active as AdminArea | undefined} />
+          </Suspense>
         </nav>
       )}
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">{children}</main>

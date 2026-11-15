@@ -2,7 +2,7 @@
 
 Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.): CV joints, drive shafts and tripods. It replaces www.karovira.com.
 
-> **Status: Phase 4 (Cart & Checkout) is in review.** Phases 1 to 3 delivered the scaffold, brand system, Neon database, EN/FA i18n, auth with RBAC and the bilingual public site. Phase 4 adds the cart, checkout, order placement and the buyer's Farsi order history. Admin tools, order emails and PDFs come in Phases 5 to 7.
+> **Status: Phase 5 (Admin portal) is in review.** Phases 1 to 4 delivered the scaffold, brand system, Neon database, EN/FA i18n, auth with RBAC, the bilingual public site, and cart and checkout. Phase 5 adds the Farsi admin portal and the real catalog (22 items from the 1405/08/11 stock report, priced in IRR). Order emails, PDFs and hardening come in Phases 6 and 7.
 
 ## Stack
 
@@ -115,6 +115,23 @@ emails/         React Email templates (branded layout, verify, reset)
 public/brand/   optimised brand SVGs + logo-white.png for email
 scripts/brand/  PDF to SVG brand asset pipeline, email PNG export
 ```
+
+## Admin portal (Phase 5, Farsi-only)
+
+| Section | Who | What |
+| --- | --- | --- |
+| `/admin` | Employee, Admin | KPIs: pending orders, orders and revenue this month, active, low-stock and unpriced products, latest orders |
+| `/admin/orders` | Employee, Admin | Queue filtered by status, search, detail. Status flow PENDING → CONFIRMED → PROCESSING → SHIPPED → DELIVERED, or CANCELLED (restocks). History from the audit log |
+| `/admin/products` | Employee, Admin | Create and edit: SKU, slug, category, FA/EN names and descriptions, price, stock, active/featured, certifications, spec editor, fitment rows, image upload. Price history |
+| `/admin/pricing` | Employee, Admin | Inline bulk prices, CSV import (`sku,price`) with preview, CSV export (UTF-8 with BOM for Excel) |
+| `/admin/customers` | Admin | Search, detail (addresses, orders), deactivate/reactivate (signs the user out everywhere) |
+| `/admin/settings` | Admin | Company details, staff notification emails, tax % and flat shipping (IRR) |
+
+- **Auditing:** every price change writes `PriceHistory` and an `AuditLog` entry. Status changes, product edits, customer (de)activation and settings changes are audited too.
+- **Caching:** product and price saves call `updateTag("catalog")`; settings saves call `updateTag("settings")`.
+- **Prices:** currency is IRR. `Product.price` can be null ("price on request"), and unpriced products can't be ordered.
+- **Images:** set `S3_*` in `.env.local` for R2 or S3. Without it, development uploads go to `public/uploads/` (gitignored), and production refuses uploads.
+- **Catalog source:** `prisma/seed.ts` mirrors `pdf-source/موجودی ورتکس به تاریخ 1405.08.11.pdf`. Stock comes from the «کلی» column. Re-seeding never overwrites prices or stock edited in admin.
 
 ## Cart & checkout (Phase 4)
 

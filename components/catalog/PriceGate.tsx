@@ -8,7 +8,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { getSessionUser } from "@/lib/auth/session";
 import type { Availability } from "@/lib/catalog/queries";
 
-type Props = { locale: AppLocale; productId: string; slug: string; price: string; currency: string; availability: Availability };
+type Props = { locale: AppLocale; productId: string; slug: string; price: string | null; currency: string; availability: Availability };
 
 /**
  * Trade price and ordering (B2B):
@@ -25,6 +25,19 @@ export async function PriceGate({ locale, productId, slug, price, currency, avai
     getFormatter(),
   ]);
   const outOfStock = availability === "out_of_stock";
+
+  // Not priced yet: nobody can order it; point everyone to sales for a quote.
+  if (price === null) {
+    return (
+      <div className="flex flex-col gap-2 rounded-xl bg-paper p-5 ring-1 ring-foreground/10">
+        <p className="font-display text-2xl font-semibold text-navy">{t("priceOnRequest")}</p>
+        <p className="text-sm text-muted-foreground">{t("priceOnRequestBody")}</p>
+        <Link href="/contact" className={buttonVariants({ variant: "default", className: "mt-2 self-start" })}>
+          {t("contactSales")}
+        </Link>
+      </div>
+    );
+  }
 
   if (!user) {
     const callbackUrl = localizedPath(locale, `/products/${slug}`);

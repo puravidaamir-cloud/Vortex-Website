@@ -80,7 +80,7 @@ async function Catalog({ locale, searchParams }: { locale: AppLocale; searchPara
           <Label htmlFor="category">{t("category")}</Label>
           <select id="category" name="category" defaultValue={category ?? ""} className={select}>
             <option value="">{t("allCategories")}</option>
-            {categories.map((c) => (
+            {categories.filter((c) => c.productCount > 0).map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.name}
               </option>

@@ -22,6 +22,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale: raw } = await params;
   const locale: AppLocale = isAppLocale(raw) ? raw : "en";
   const [t, categories, featured] = await Promise.all([getTranslations("Home"), getCategories(locale), getFeaturedProducts(locale, 4)]);
+  const shownCategories = categories.filter((c) => c.productCount > 0);
   const arrow = <ArrowRight className="rtl:-scale-x-100" aria-hidden />;
 
   return (
@@ -75,8 +76,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           <h2 id="categories" className="font-display text-3xl font-semibold text-navy">
             {t("categoriesTitle")}
           </h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-3">
-            {categories.map((c) => (
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {shownCategories.map((c) => (
               <li key={c.id}>
                 <Link
                   href={{ pathname: "/products", query: { category: c.slug } }}

@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Two root layouts (public [locale] site + Farsi portal) → one app-wide 404.
     globalNotFound: true,
+    // Product image uploads (admin) are capped at 5 MB; leave room for multipart overhead.
+    serverActions: { bodySizeLimit: "6mb" },
   },
   turbopack: {
     rules: {

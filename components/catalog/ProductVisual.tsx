@@ -1,12 +1,33 @@
+import Image from "next/image";
 import { CVJointLineArt, PatternBg } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
 /**
- * Product image area. Product photos arrive with S3 uploads in Phase 5. Until
- * then each product shows the packaging look: navy panel, faint logo pattern
- * and white line-art joint, with the part number like a box label.
+ * Product image area: the primary uploaded photo when there is one, otherwise
+ * the packaging look (navy panel, faint logo pattern, white line-art joint)
+ * with the part number like a box label.
  */
-export function ProductVisual({ sku, alt, size = "card", className }: { sku: string; alt: string; size?: "card" | "hero"; className?: string }) {
+export function ProductVisual({
+  sku,
+  alt,
+  image,
+  size = "card",
+  className,
+}: {
+  sku: string;
+  alt: string;
+  image?: string;
+  size?: "card" | "hero";
+  className?: string;
+}) {
+  if (image) {
+    return (
+      <div className={cn("relative aspect-[4/3] overflow-hidden bg-white", size === "hero" && "rounded-xl ring-1 ring-foreground/10", className)}>
+        {/* Uploads live on S3/R2 (or /uploads in dev); served as-is. */}
+        <Image src={image} alt={alt} fill unoptimized sizes={size === "hero" ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1280px) 25vw, 50vw"} className="object-contain p-4" />
+      </div>
+    );
+  }
   return (
     <div
       role="img"

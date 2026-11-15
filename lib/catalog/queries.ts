@@ -39,7 +39,8 @@ export type CatalogProduct = {
   fitment: Fitment[];
   certifications: string[];
   images: string[];
-  price: string;
+  /** null = not priced yet ("price on request"). */
+  price: string | null;
   currency: string;
   availability: Availability;
   featured: boolean;
@@ -95,7 +96,7 @@ function toCatalogProduct(p: ProductRow): CatalogProduct {
     fitment: asFitment(p.fitment),
     certifications: p.certifications,
     images: p.images,
-    price: p.price.toFixed(2),
+    price: p.price?.toFixed(2) ?? null,
     currency: p.currency,
     availability: availabilityOf(p.stock),
     featured: p.featured,

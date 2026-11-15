@@ -73,14 +73,17 @@ export async function placeOrderAction(input: CheckoutInput, meta: { clientReque
           where: { userId: user.id },
           include: { items: { orderBy: { addedAt: "asc" }, include: { product: true } } },
         });
-        const items = cart?.items ?? [];
-        if (!cart || items.length === 0) throw new CheckoutFailure("empty");
-        if (items.some((i) => !i.product.active)) throw new CheckoutFailure("prices_changed");
+        const cartItems = cart?.items ?? [];
+        if (!cart || cartItems.length === 0) throw new CheckoutFailure("empty");
+        // Every line must be active and priced. A price removed or a product
+        // deactivated since the page loaded counts as "changed".
+        const items = cartItems.flatMap((i) => (i.product.active && i.product.price !== null ? [{ ...i, price: i.product.price }] : []));
+        if (items.length !== cartItems.length) throw new CheckoutFailure("prices_changed");
         const currencies = new Set(items.map((i) => i.product.currency));
         if (currencies.size !== 1) throw new CheckoutFailure("prices_changed");
 
         const { decimals, strings } = computeTotals(
-          items.map((i) => ({ unitPrice: i.product.price, quantity: i.quantity })),
+          items.map((i) => ({ unitPrice: i.price, quantity: i.quantity })),
           settings,
         );
         if (strings.total !== expectedTotal) throw new CheckoutFailure("prices_changed");
@@ -119,9 +122,9 @@ export async function placeOrderAction(input: CheckoutInput, meta: { clientReque
                 productId: i.productId,
                 skuSnapshot: i.product.sku,
                 nameSnapshot: i.product.name,
-                unitPriceSnapshot: i.product.price,
+                unitPriceSnapshot: i.price,
                 quantity: i.quantity,
-                lineTotal: lineTotal(i.product.price, i.quantity),
+                lineTotal: lineTotal(i.price, i.quantity),
               })),
             },
           },

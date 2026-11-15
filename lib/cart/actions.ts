@@ -32,7 +32,8 @@ async function cartIdFor(userId: string): Promise<string> {
 
 /** Adds `quantity` to the line (creating it), capped at MAX_LINE_QUANTITY. */
 async function addLine(cartId: string, productId: string, quantity: number): Promise<boolean> {
-  const product = await db.product.findFirst({ where: { id: productId, active: true }, select: { id: true } });
+  // Only active, priced products can be ordered.
+  const product = await db.product.findFirst({ where: { id: productId, active: true, price: { not: null } }, select: { id: true } });
   if (!product) return false;
   const existing = await db.cartItem.findUnique({ where: { cartId_productId: { cartId, productId } }, select: { quantity: true } });
   const next = Math.min(MAX_LINE_QUANTITY, (existing?.quantity ?? 0) + quantity);

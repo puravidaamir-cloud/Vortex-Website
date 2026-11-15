@@ -29,6 +29,8 @@ const SPEC_ORDER = [
   "outerSplines",
   "innerSplines",
   "splines",
+  "abs",
+  "diameterMm",
   "absTeeth",
   "sealDiameterMm",
   "rollerDiameterMm",
@@ -44,6 +46,8 @@ async function load(params: PageProps<"/[locale]/products/[slug]">["params"]) {
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/products/[slug]">): Promise<Metadata> {
   const { locale, slug, product } = await load(params);
+  // Retired/unknown slugs render the not-found UI inside the streamed page:
+  // Next 16 sends it with status 200 plus <meta name="robots" content="noindex">.
   if (!product) return {};
   return {
     title: `${product.name} (${product.sku})`,
@@ -136,7 +140,7 @@ async function ProductContent({ params }: Pick<PageProps<"/[locale]/products/[sl
       </nav>
 
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <ProductVisual sku={product.sku} alt={t("imageAlt", { name: product.name })} size="hero" />
+        <ProductVisual sku={product.sku} image={product.images[0]} alt={product.images[0] ? product.name : t("imageAlt", { name: product.name })} size="hero" />
 
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
@@ -211,7 +215,7 @@ async function ProductContent({ params }: Pick<PageProps<"/[locale]/products/[sl
                     <tr key={`${f.make}-${f.model}`}>
                       <td className="px-4 py-3 font-medium text-navy">{f.make}</td>
                       <td className="px-4 py-3">{digits(f.model)}</td>
-                      <td className="px-4 py-3">{digits(f.years)}</td>
+                      <td className="px-4 py-3">{digits(f.years) || "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -219,7 +223,7 @@ async function ProductContent({ params }: Pick<PageProps<"/[locale]/products/[sl
             </div>
           </section>
         )}
-        {product.category.slug === "cv-joints" && (
+        {product.specs.position === "outer" && (
           <section aria-labelledby="in-the-box" className="lg:col-span-2">
             <h2 id="in-the-box" className="font-display text-2xl font-semibold text-navy">
               {t("inTheBox")}
