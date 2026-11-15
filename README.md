@@ -2,7 +2,7 @@
 
 Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.): CV joints, drive shafts and tripods. It replaces www.karovira.com.
 
-> **Status: Phase 1 (Scaffold) is complete.** The project has its scaffold, dependencies, brand tokens, brand components and a dev-only design system page. Data, auth, the public site, ordering, admin, emails and PDFs come in Phases 2 to 7.
+> **Status: Phase 2 (Data & Auth) is in review.** Phase 1 delivered the scaffold and brand design system. Phase 2 adds the Neon database, EN/FA i18n, Auth.js with RBAC and the auth email flows. The public site, ordering, admin tools, order emails and PDFs come in Phases 3 to 7.
 
 ## Stack
 
@@ -102,14 +102,28 @@ Static copies for emails, PDFs and OG images live in `public/brand/`: `logo.svg`
 ## Project structure
 
 ```
-app/            routes: (marketing) (auth) (shop) account admin api, plus design-system (dev only)
-components/     ui (shadcn), brand, shop, account, admin, email
-lib/            auth db email pdf validation rate-limit audit s3, logger.ts, utils.ts
-prisma/         schema.prisma, migrations, seed.ts (Phase 2)
-emails/         React Email templates (Phase 6)
-public/brand/   optimised brand SVGs
-scripts/brand/  PDF to SVG brand asset pipeline
+app/[locale]/   public site, EN (/) + FA (/fa): home, (auth) login/register/forgot/reset/verify, (marketing), (shop)
+app/(portal)/   Farsi-only root layout: account (buyers), admin (staff)
+app/api/auth/   Auth.js route handler
+proxy.ts        RBAC for /account and /admin, then next-intl locale routing
+i18n/           routing, request config, navigation helpers
+messages/       en.json, fa.json
+components/     ui (shadcn), brand, site, auth, portal
+lib/            auth db email validation rate-limit (+ pdf audit s3 later), fonts.ts, logger.ts
+prisma/         schema.prisma, migrations, seed.ts
+emails/         React Email templates (branded layout, verify, reset)
+public/brand/   optimised brand SVGs + logo-white.png for email
+scripts/brand/  PDF to SVG brand asset pipeline, email PNG export
 ```
+
+## Languages and auth (Phase 2)
+
+- **Public site:** English at `/…`, Farsi (RTL, Vazirmatn) at `/fa/…`, with a language switcher in the header. next-intl remembers the last choice in a `NEXT_LOCALE` cookie.
+- **Portals:** `/account` and `/admin` have their own root layout: always `lang="fa" dir="rtl"`, no switcher.
+- **Auth:** Auth.js v5 Credentials, bcrypt cost 12, JWT sessions (7 days, rolling). Logins are rate-limited to 5 per 15 minutes per IP + email (in memory until Phase 7).
+- **RBAC (`proxy.ts`):** signed-out visitors go to `/fa/login`. Customers can't open `/admin`. Staff (EMPLOYEE/ADMIN) always land on `/admin`. Pages re-check the role through `lib/auth/session.ts`.
+- **Sessions:** the JWT is re-checked against the database every 5 minutes. A password reset or deactivation (`User.sessionVersion`, `User.active`) signs the user out everywhere.
+- **Emails:** verification (24h) and password reset (1h, single use) are branded, in the user's language and logged in `NotificationLog`. Without `RESEND_API_KEY` in development they go to `.emails/`.
 
 ## Conventions
 

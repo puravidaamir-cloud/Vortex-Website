@@ -24,12 +24,13 @@
   --color-paper: #f7f9fb;
   --color-watermark: #beb7b6; /* warm grey of the packaging "V" watermark */
 
-  --font-display: var(--font-barlow-condensed), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Barlow/Inter have no Arabic-script glyphs: Persian falls through to Vazirmatn. */
+  --font-display: var(--font-barlow-condensed), var(--font-inter), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* shadcn semantic tokens → brand. */
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-display);
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
 
@@ -149,6 +150,17 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Farsi: Vazirmatn first (its Latin glyphs match Persian metrics), and no
+     tracking/uppercase. Letter-spacing breaks the joining of Arabic-script letters. */
+  :lang(fa) {
+    --font-sans: var(--font-vazirmatn), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-vazirmatn), var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
+  }
+  :lang(fa) .eyebrow {
+    letter-spacing: 0;
+    text-transform: none;
   }
   body {
     @apply bg-background text-foreground;

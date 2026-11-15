@@ -1,0 +1,185 @@
+{
+  "Metadata": {
+    "title": "Vortex — CV Joints, Drive Shafts & Tripods",
+    "description": "Vortex by KaroVira Intl. P.S. — IATF 16949 certified constant-velocity joints, drive shafts and tripods for wholesale buyers."
+  },
+  "Site": {
+    "skipToContent": "Skip to content",
+    "home": "Vortex home",
+    "login": "Buyer login",
+    "register": "Open a trade account",
+    "legal": "The Vortex and V trademarks are owned by KaroVira Intl. P.S."
+  },
+  "LanguageSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "fa": "فارسی"
+  },
+  "Home": {
+    "eyebrow": "CV Joints · Drive Shafts · Tripods",
+    "title": "Drivetrain parts for wholesale buyers.",
+    "body": "Our new ordering platform is under construction. Certified parts, live pricing and online ordering for trade customers are coming soon.",
+    "viewDesignSystem": "View design system"
+  },
+  "Auth": {
+    "fields": {
+      "email": "Email address",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "name": "Full name",
+      "company": "Company",
+      "phone": "Phone",
+      "optional": "optional",
+      "passwordHint": "At least 10 characters."
+    },
+    "panel": {
+      "title": "The trade portal for Vortex parts.",
+      "body": "Certified CV joints, drive shafts and tripods with wholesale pricing and online ordering.",
+      "badge": "IATF 16949 certified manufacturing"
+    },
+    "login": {
+      "metaTitle": "Buyer login",
+      "title": "Sign in",
+      "subtitle": "Sign in to your Vortex trade account.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to Vortex?",
+      "register": "Open a trade account",
+      "notices": {
+        "verified": "Your email address is verified. You can sign in now.",
+        "reset": "Your password has been changed. Sign in with your new password."
+      },
+      "errors": {
+        "invalid_credentials": "That email and password don't match an account.",
+        "email_not_verified": "Please verify your email address before signing in.",
+        "account_disabled": "This account has been deactivated. Contact us if you think this is a mistake.",
+        "rate_limited": "Too many sign-in attempts. Try again in 15 minutes.",
+        "unknown": "Something went wrong. Please try again."
+      },
+      "resend": "Send a new verification email",
+      "resendSent": "If that account still needs verifying, we've sent a new link. Check your inbox."
+    },
+    "register": {
+      "metaTitle": "Open a trade account",
+      "title": "Open a trade account",
+      "subtitle": "Create a buyer account to see trade pricing and place orders.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in",
+      "sentTitle": "Check your inbox",
+      "sentBody": "We've sent a verification link to {email}. It expires in 24 hours. Open it to activate your account.",
+      "errors": {
+        "rate_limited": "Too many attempts. Please try again later.",
+        "unknown": "Something went wrong. Please try again."
+      }
+    },
+    "forgot": {
+      "metaTitle": "Reset your password",
+      "title": "Forgot your password?",
+      "subtitle": "Enter your account email and we'll send you a reset link.",
+      "submit": "Send reset link",
+      "back": "Back to sign in",
+      "sentTitle": "Check your inbox",
+      "sentBody": "If an account exists for {email}, we've sent a password reset link. It expires in 1 hour.",
+      "errors": {
+        "rate_limited": "Too many attempts. Please try again later.",
+        "unknown": "Something went wrong. Please try again."
+      }
+    },
+    "reset": {
+      "metaTitle": "Choose a new password",
+      "title": "Choose a new password",
+      "subtitle": "Your new password signs you out on all other devices.",
+      "submit": "Change password",
+      "missingTitle": "Reset link missing",
+      "missingBody": "Open the link from your password reset email, or request a new one.",
+      "errors": {
+        "invalid": "This reset link is invalid, has expired or has already been used.",
+        "unknown": "Something went wrong. Please try again."
+      },
+      "requestNew": "Request a new reset link"
+    },
+    "verify": {
+      "metaTitle": "Verify your email",
+      "title": "Verify your email",
+      "subtitle": "Confirm your email address to activate your trade account.",
+      "submit": "Verify email address",
+      "missingTitle": "Verification link missing",
+      "missingBody": "Open the link from your verification email. You can request a new one from the sign-in page.",
+      "errors": {
+        "invalid": "This verification link is invalid or has already been used.",
+        "expired": "This verification link has expired. Sign in to request a new one.",
+        "unknown": "Something went wrong. Please try again."
+      },
+      "goLogin": "Go to sign in"
+    }
+  },
+  "Validation": {
+    "required": "This field is required.",
+    "emailInvalid": "Enter a valid email address.",
+    "passwordTooShort": "Use at least 10 characters.",
+    "passwordTooLong": "That password is too long.",
+    "passwordsDontMatch": "The passwords don't match.",
+    "tooLong": "That's too long.",
+    "phoneInvalid": "Enter a valid phone number."
+  },
+  "Emails": {
+    "legal": "The Vortex and V trademarks are owned by KaroVira Intl. P.S.",
+    "fallback": "If the button doesn't work, copy this link into your browser:",
+    "ignore": "If you didn't request this, you can ignore this email.",
+    "greeting": "Hello {name},",
+    "greetingAnonymous": "Hello,",
+    "verify": {
+      "subject": "Verify your email address for Vortex",
+      "preview": "Confirm your email to activate your Vortex trade account.",
+      "heading": "Confirm your email address",
+      "body": "Thanks for opening a Vortex trade account. Confirm your email address to activate it.",
+      "button": "Verify email address",
+      "expiry": "This link expires in 24 hours."
+    },
+    "reset": {
+      "subject": "Reset your Vortex password",
+      "preview": "Use this link to choose a new password.",
+      "heading": "Reset your password",
+      "body": "We received a request to reset the password for your Vortex account.",
+      "button": "Choose a new password",
+      "expiry": "This link expires in 1 hour and can only be used once."
+    }
+  },
+  "Portal": {
+    "brand": "Vortex",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {email}",
+    "loading": "Loading…",
+    "roles": { "ADMIN": "Admin", "EMPLOYEE": "Employee", "CUSTOMER": "Buyer" },
+    "account": {
+      "metaTitle": "Buyer portal",
+      "nav": "Buyer portal",
+      "welcome": "Welcome, {name}",
+      "intro": "Manage your orders, invoices and account details here.",
+      "orders": "Recent orders",
+      "ordersEmpty": "You haven't placed any orders yet.",
+      "profile": "Account details",
+      "company": "Company",
+      "email": "Email",
+      "comingSoon": "Coming soon"
+    },
+    "admin": {
+      "metaTitle": "Admin portal",
+      "nav": "Admin portal",
+      "welcome": "Welcome, {name}",
+      "intro": "Manage products, prices, orders and customers here.",
+      "products": "Products",
+      "orders": "Orders",
+      "customers": "Customers",
+      "lowStock": "Low stock",
+      "role": "Your role"
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist or has moved.",
+    "home": "Back to home"
+  }
+}

@@ -1,0 +1,90 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { render } from "@react-email/components";
+import type { ReactElement } from "react";
+import { Resend } from "resend";
+import { db } from "@/lib/db";
+import type { NotificationType } from "@/lib/generated/prisma/enums";
+import { logger } from "@/lib/logger";
+
+type SendEmailInput = {
+  type: NotificationType;
+  to: string;
+  subject: string;
+  react: ReactElement;
+  /** Same key → sent at most once (brief §6: idempotent, logged in NotificationLog). */
+  idempotencyKey: string;
+  orderId?: string;
+  /** Dev-only: logged next to the preview file so links can be clicked from the terminal. */
+  devLink?: string;
+};
+
+export type SendEmailResult = { status: "sent" | "skipped" | "failed" | "previewed" };
+
+const DEV_OUTBOX = path.join(process.cwd(), ".emails");
+
+let resend: Resend | null | undefined;
+function client(): Resend | null {
+  if (resend === undefined) resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+  return resend;
+}
+
+/**
+ * Sends one transactional email through Resend (branded HTML + plain-text fallback).
+ *
+ * Without RESEND_API_KEY in development, it writes the rendered HTML to
+ * `.emails/` and logs the path instead, so auth flows can be tested locally.
+ * Without a key in production, the send is recorded as FAILED.
+ */
+export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+  const log = await db.notificationLog.upsert({
+    where: { idempotencyKey: input.idempotencyKey },
+    create: { idempotencyKey: input.idempotencyKey, type: input.type, recipient: input.to, orderId: input.orderId },
+    update: {},
+  });
+  if (log.status === "SENT") return { status: "skipped" };
+
+  const [html, text] = await Promise.all([render(input.react), render(input.react, { plainText: true })]);
+  await db.notificationLog.update({ where: { id: log.id }, data: { attempts: { increment: 1 } } });
+
+  const mailer = client();
+  if (!mailer) {
+    if (process.env.NODE_ENV === "production") {
+      await markFailed(log.id, "RESEND_API_KEY is not configured");
+      return { status: "failed" };
+    }
+    await mkdir(DEV_OUTBOX, { recursive: true });
+    const file = path.join(DEV_OUTBOX, `${Date.now()}-${input.type.toLowerCase()}.html`);
+    await writeFile(file, html, "utf8");
+    await db.notificationLog.update({ where: { id: log.id }, data: { status: "SENT", sentAt: new Date(), providerId: "dev-outbox" } });
+    logger.info("email.dev_outbox", { type: input.type, to: input.to, file, link: input.devLink });
+    return { status: "previewed" };
+  }
+
+  try {
+    const { data, error } = await mailer.emails.send(
+      {
+        from: process.env.EMAIL_FROM || "Vortex <no-reply@karovira.com>",
+        to: input.to,
+        subject: input.subject,
+        html,
+        text,
+      },
+      { idempotencyKey: input.idempotencyKey },
+    );
+    if (error) throw new Error(`${error.name}: ${error.message}`);
+    await db.notificationLog.update({
+      where: { id: log.id },
+      data: { status: "SENT", sentAt: new Date(), providerId: data?.id ?? null, error: null },
+    });
+    return { status: "sent" };
+  } catch (error) {
+    await markFailed(log.id, error instanceof Error ? error.message : String(error));
+    logger.error("email.send_failed", { type: input.type, idempotencyKey: input.idempotencyKey, error: error instanceof Error ? error : String(error) });
+    return { status: "failed" };
+  }
+}
+
+async function markFailed(id: string, message: string) {
+  await db.notificationLog.update({ where: { id }, data: { status: "FAILED", error: message.slice(0, 1000) } });
+}
