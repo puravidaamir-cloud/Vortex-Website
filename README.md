@@ -2,7 +2,7 @@
 
 Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.): CV joints, drive shafts and tripods. It replaces www.karovira.com.
 
-> **Status: Phase 2 (Data & Auth) is in review.** Phase 1 delivered the scaffold and brand design system. Phase 2 adds the Neon database, EN/FA i18n, Auth.js with RBAC and the auth email flows. The public site, ordering, admin tools, order emails and PDFs come in Phases 3 to 7.
+> **Status: Phase 3 (Public site) is in review.** Phase 1 delivered the scaffold and brand design system. Phase 2 added the Neon database, EN/FA i18n, Auth.js with RBAC and the auth email flows. Phase 3 adds the bilingual public site: home, catalog, product pages, About, Quality and Contact. Ordering, admin tools, order emails and PDFs come in Phases 4 to 7.
 
 ## Stack
 
@@ -115,6 +115,16 @@ emails/         React Email templates (branded layout, verify, reset)
 public/brand/   optimised brand SVGs + logo-white.png for email
 scripts/brand/  PDF to SVG brand asset pipeline, email PNG export
 ```
+
+## Public site (Phase 3)
+
+- **Pages:** `/`, `/products`, `/products/[slug]`, `/about`, `/quality` and `/contact`, in English and under `/fa`.
+- **Catalog data:** `lib/catalog/queries.ts` holds `"use cache"` functions (`cacheLife("hours")`, tag `catalog`), so pages prerender. After editing products, call `updateTag("catalog")`, which Phase 5's admin will do.
+- **Prices:** shown only to signed-in accounts. Guests get a sign-in link that returns them to the product.
+- **Search:** matches part number, English name and Farsi name. Persian or Arabic-Indic digits and Arabic ي/ك are normalized (`lib/catalog/search.ts`). The filter form is a plain GET form.
+- **Contact form:** emails staff (`Setting.notifications.staffEmails` or `STAFF_NOTIFICATION_EMAILS`) in Farsi, with reply-to set to the sender. It's rate-limited (5 per hour per IP) and has a honeypot field.
+- **SEO:** per-page metadata with hreflang alternates, `/sitemap.xml`, `/robots.txt`, and Organization and Product JSON-LD.
+- **Product images:** until uploads arrive in Phase 5, products show the packaging-style line art with the part number.
 
 ## Languages and auth (Phase 2)
 

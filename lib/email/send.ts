@@ -9,7 +9,9 @@ import { logger } from "@/lib/logger";
 
 type SendEmailInput = {
   type: NotificationType;
-  to: string;
+  to: string | string[];
+  /** Where replies go, e.g. the visitor who filled in the contact form. */
+  replyTo?: string;
   subject: string;
   react: ReactElement;
   /** Same key → sent at most once (brief §6: idempotent, logged in NotificationLog). */
@@ -37,9 +39,10 @@ function client(): Resend | null {
  * Without a key in production, the send is recorded as FAILED.
  */
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+  const recipient = Array.isArray(input.to) ? input.to.join(", ") : input.to;
   const log = await db.notificationLog.upsert({
     where: { idempotencyKey: input.idempotencyKey },
-    create: { idempotencyKey: input.idempotencyKey, type: input.type, recipient: input.to, orderId: input.orderId },
+    create: { idempotencyKey: input.idempotencyKey, type: input.type, recipient, orderId: input.orderId },
     update: {},
   });
   if (log.status === "SENT") return { status: "skipped" };
@@ -57,7 +60,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     const file = path.join(DEV_OUTBOX, `${Date.now()}-${input.type.toLowerCase()}.html`);
     await writeFile(file, html, "utf8");
     await db.notificationLog.update({ where: { id: log.id }, data: { status: "SENT", sentAt: new Date(), providerId: "dev-outbox" } });
-    logger.info("email.dev_outbox", { type: input.type, to: input.to, file, link: input.devLink });
+    logger.info("email.dev_outbox", { type: input.type, to: recipient, file, link: input.devLink });
     return { status: "previewed" };
   }
 
@@ -66,6 +69,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       {
         from: process.env.EMAIL_FROM || "Vortex <no-reply@karovira.com>",
         to: input.to,
+        replyTo: input.replyTo,
         subject: input.subject,
         html,
         text,

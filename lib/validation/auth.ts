@@ -12,7 +12,8 @@ export type ValidationKey =
   | "passwordTooLong"
   | "passwordsDontMatch"
   | "tooLong"
-  | "phoneInvalid";
+  | "phoneInvalid"
+  | "messageTooShort";
 
 const msg = (key: ValidationKey) => ({ error: key });
 

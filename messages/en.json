@@ -18,8 +18,28 @@
   "Home": {
     "eyebrow": "CV Joints · Drive Shafts · Tripods",
     "title": "Drivetrain parts for wholesale buyers.",
-    "body": "Our new ordering platform is under construction. Certified parts, live pricing and online ordering for trade customers are coming soon.",
-    "viewDesignSystem": "View design system"
+    "body": "IATF 16949 certified CV joints, drive shafts and tripods, supplied as complete fitting kits for distributors and workshops.",
+    "viewDesignSystem": "View design system",
+    "metaTitle": "CV joints, drive shafts and tripods for the trade",
+    "browse": "Browse the catalog",
+    "openAccount": "Open a trade account",
+    "categoriesTitle": "Shop by category",
+    "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "featuredTitle": "Featured parts",
+    "viewAll": "View all products",
+    "qualityTitle": "Every kit complete, every part certified",
+    "qualityBody": "Each Vortex CV joint ships as a complete kit with everything needed to fit it, manufactured under IATF 16949.",
+    "qualityLink": "Our quality standards",
+    "tradeTitle": "Buying for a workshop or distributor?",
+    "tradeBody": "Open a trade account to see wholesale prices, order online and download invoices.",
+    "parts": {
+      "joint": "CV joint",
+      "boot": "Boot",
+      "clamp": "Clamps",
+      "grease": "90 g grease",
+      "snapRing": "Snap ring",
+      "nut": "Axle nut"
+    }
   },
   "Auth": {
     "fields": {
@@ -122,7 +142,8 @@
     "passwordTooLong": "That password is too long.",
     "passwordsDontMatch": "The passwords don't match.",
     "tooLong": "That's too long.",
-    "phoneInvalid": "Enter a valid phone number."
+    "phoneInvalid": "Enter a valid phone number.",
+    "messageTooShort": "Please write at least 10 characters."
   },
   "Emails": {
     "legal": "The Vortex and V trademarks are owned by KaroVira Intl. P.S.",
@@ -145,6 +166,20 @@
       "body": "We received a request to reset the password for your Vortex account.",
       "button": "Choose a new password",
       "expiry": "This link expires in 1 hour and can only be used once."
+    },
+    "contact": {
+      "subject": "Subject",
+      "preview": "New message from the contact form",
+      "heading": "New website enquiry",
+      "intro": "A visitor sent this message through the contact form.",
+      "name": "Name",
+      "company": "Company",
+      "email": "Email",
+      "phone": "Phone",
+      "language": "Site language",
+      "message": "Message",
+      "replyHint": "Reply to this email to answer the sender directly.",
+      "emailSubject": "Website enquiry from {name}"
     }
   },
   "Portal": {
@@ -152,7 +187,11 @@
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",
     "loading": "Loading…",
-    "roles": { "ADMIN": "Admin", "EMPLOYEE": "Employee", "CUSTOMER": "Buyer" },
+    "roles": {
+      "ADMIN": "Admin",
+      "EMPLOYEE": "Employee",
+      "CUSTOMER": "Buyer"
+    },
     "account": {
       "metaTitle": "Buyer portal",
       "nav": "Buyer portal",
@@ -181,5 +220,150 @@
     "title": "Page not found",
     "body": "The page you're looking for doesn't exist or has moved.",
     "home": "Back to home"
+  },
+  "Nav": {
+    "products": "Products",
+    "quality": "Quality",
+    "about": "About",
+    "contact": "Contact",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "main": "Main"
+  },
+  "Footer": {
+    "tagline": "IATF 16949 certified drivetrain parts for trade customers.",
+    "catalog": "Catalog",
+    "company": "Company",
+    "trade": "Trade customers",
+    "login": "Buyer login",
+    "register": "Open a trade account",
+    "rights": "© KaroVira Intl. P.S."
+  },
+  "Catalog": {
+    "metaTitle": "Products",
+    "metaDescription": "Browse Vortex CV joints, drive shafts and tripods by category, vehicle make or part number.",
+    "title": "Product catalog",
+    "subtitle": "CV joints, drive shafts and tripods for passenger vehicles.",
+    "search": "Search by part number or vehicle",
+    "searchPlaceholder": "e.g. VX-CV-1001 or 405",
+    "category": "Category",
+    "allCategories": "All categories",
+    "make": "Vehicle make",
+    "allMakes": "All makes",
+    "certification": "Certification",
+    "allCertifications": "All certifications",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "filters": "Filters",
+    "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "emptyTitle": "No parts match your search",
+    "emptyBody": "Try a different part number or vehicle, or clear the filters.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pageCount}",
+    "pagination": "Pagination",
+    "partNo": "Part no.",
+    "fits": "Fits {makes}",
+    "availability": {
+      "in_stock": "In stock",
+      "low_stock": "Low stock",
+      "out_of_stock": "Out of stock"
+    }
+  },
+  "Product": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "partNumber": "Part number",
+    "specs": "Specifications",
+    "fitment": "Vehicle fitment",
+    "make": "Make",
+    "model": "Model",
+    "years": "Years",
+    "certifications": "Certifications",
+    "inTheBox": "In the box",
+    "tradePrice": "Trade price",
+    "priceNote": "Per unit, excluding tax and shipping.",
+    "signInForPrice": "Sign in to see trade pricing",
+    "noAccount": "No trade account yet?",
+    "openAccount": "Open one",
+    "addToOrder": "Add to order",
+    "orderingSoon": "Online ordering opens soon.",
+    "related": "More {category}",
+    "imageAlt": "{name}, line drawing"
+  },
+  "Specs": {
+    "labels": {
+      "position": "Position",
+      "outerSplines": "Outer splines",
+      "innerSplines": "Inner splines",
+      "absTeeth": "ABS teeth",
+      "sealDiameterMm": "Seal diameter (mm)",
+      "threadSize": "Thread",
+      "side": "Side",
+      "lengthMm": "Length (mm)",
+      "splines": "Splines",
+      "rollerDiameterMm": "Roller diameter (mm)",
+      "boreDiameterMm": "Bore diameter (mm)"
+    },
+    "values": {
+      "outer": "Outer (wheel side)",
+      "inner": "Inner (gearbox side)",
+      "left": "Left",
+      "right": "Right",
+      "none": "None"
+    }
+  },
+  "About": {
+    "metaTitle": "About Vortex",
+    "metaDescription": "Vortex is the drivetrain parts brand of KaroVira Intl. P.S., supplying CV joints, drive shafts and tripods to trade customers.",
+    "title": "About Vortex",
+    "lead": "Vortex is the drivetrain parts brand of KaroVira Intl. P.S. We supply constant-velocity joints, drive shafts and tripods to the motor trade.",
+    "supplyTitle": "What we supply",
+    "supplyBody": "Outer and inner CV joints, complete drive shaft assemblies and tripod joints for popular passenger vehicles. CV joints come as complete kits, so a workshop has everything it needs for the job in one box.",
+    "tradeTitle": "Who we work with",
+    "tradeBody": "We sell to distributors, wholesalers and workshops rather than to the public. Trade customers order online, follow every order and download invoices from their account.",
+    "brandTitle": "The Vortex brand",
+    "brandBody": "The Vortex name and V mark appear on every box, tube and carton we ship. The Vortex and V trademarks are owned by KaroVira Intl. P.S.",
+    "cta": "Browse the catalog"
+  },
+  "Quality": {
+    "metaTitle": "Quality & certification",
+    "metaDescription": "Vortex drivetrain parts are manufactured under IATF 16949, the automotive quality management standard.",
+    "title": "Quality & certification",
+    "lead": "Vortex parts are manufactured under IATF 16949, the quality management standard of the automotive industry.",
+    "iatfTitle": "What IATF 16949 means",
+    "iatfBody": "IATF 16949 is the international quality standard for automotive production and service parts. It sets requirements for process control, traceability, defect prevention and continual improvement throughout manufacturing.",
+    "kitTitle": "A complete kit in every box",
+    "kitBody": "Every Vortex CV joint kit includes the parts needed to fit it correctly:",
+    "packTitle": "Packed to arrive ready to fit",
+    "packBody": "Each part ships in its own Vortex box, packed in branded master cartons, and is clearly labelled with its part number.",
+    "cta": "Ask about a part"
+  },
+  "Contact": {
+    "metaTitle": "Contact",
+    "metaDescription": "Questions about a part, pricing or a trade account? Contact the Vortex sales team.",
+    "title": "Contact us",
+    "lead": "Questions about a part, pricing or a trade account? Send us a message and our sales team will reply by email.",
+    "fields": {
+      "name": "Full name",
+      "company": "Company",
+      "email": "Email address",
+      "phone": "Phone",
+      "subject": "Subject",
+      "message": "Message",
+      "optional": "optional",
+      "website": "Leave this field empty"
+    },
+    "submit": "Send message",
+    "sentTitle": "Message sent",
+    "sentBody": "Thanks, {name}. We have received your message and will reply to {email}.",
+    "errors": {
+      "rate_limited": "Too many messages. Please try again later.",
+      "unknown": "We couldn't send your message. Please try again."
+    },
+    "tradeTitle": "Trade customers",
+    "tradeBody": "Already have an account? Sign in to see prices and order online.",
+    "companyTitle": "KaroVira Intl. P.S."
   }
 }
