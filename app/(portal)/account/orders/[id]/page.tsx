@@ -2,11 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight, FileDown, RotateCcw } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { OrderStatusBadge } from "@/components/portal/OrderStatusBadge";
 import { PortalShell } from "@/components/portal/PortalShell";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { localizedPath } from "@/i18n/paths";
 import { PORTAL_LOCALE } from "@/i18n/routing";
 import { requirePortalUser } from "@/lib/auth/session";
@@ -149,7 +149,11 @@ async function OrderDetail({ params }: Pick<PageProps<"/account/orders/[id]">, "
           )}
         </dl>
       )}
-      <p className="text-xs text-muted-foreground">{t("invoiceSoon")}</p>
+      {/* Route handler download (PDF), not a page. */}
+      <a href={`/account/orders/${order.id}/invoice`} download className={buttonVariants({ variant: "outline", className: "self-start" })}>
+        <FileDown aria-hidden />
+        {t("downloadInvoice")}
+      </a>
     </>
   );
 }

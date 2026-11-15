@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ClipboardList, FileText } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdminHeader, AdminPage } from "@/components/admin/AdminPage";
+import { ResendButton } from "@/components/admin/ResendButton";
 import { StatusButtons } from "@/components/admin/StatusButtons";
+import { Badge } from "@/components/ui/badge";
 import { OrderStatusBadge } from "@/components/portal/OrderStatusBadge";
 import { PORTAL_LOCALE } from "@/i18n/routing";
 import { TRANSITIONS } from "@/lib/admin/order-status";
@@ -29,7 +31,7 @@ export default function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]
           },
         });
         if (!order) notFound();
-        const [t, tOrders, tCommon, tAudit, tStatus, format, history] = await Promise.all([
+        const [t, tOrders, tCommon, tAudit, tStatus, format, history, notifications] = await Promise.all([
           getTranslations("Admin.orders"),
           getTranslations("Orders"),
           getTranslations("Admin.common"),
@@ -41,6 +43,7 @@ export default function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]
             orderBy: { createdAt: "asc" },
             include: { actor: { select: { name: true, email: true } } },
           }),
+          db.notificationLog.findMany({ where: { orderId: id }, orderBy: { createdAt: "asc" } }),
         ]);
         const money = (v: { toString(): string }) => format.number(Number(v.toString()), { style: "currency", currency: order.currency });
         const describe = (h: (typeof history)[number]) => {
@@ -141,7 +144,52 @@ export default function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]
                 <section className="flex flex-col gap-3 rounded-xl bg-white p-5 ring-1 ring-foreground/10">
                   <h2 className="font-display text-lg font-semibold text-navy">{t("changeStatus")}</h2>
                   <StatusButtons orderId={order.id} status={order.status} next={TRANSITIONS[order.status]} />
-                  <p className="text-xs text-muted-foreground">{t("pdfSoon")}</p>
+                </section>
+                <section className="flex flex-col gap-2 rounded-xl bg-white p-5 text-sm ring-1 ring-foreground/10">
+                  <h2 className="font-display text-lg font-semibold text-navy">{t("documents")}</h2>
+                  {/* Route handlers that open the PDF in a new tab. */}
+                  <a href={`/admin/orders/${order.id}/invoice`} target="_blank" rel="noopener" className="flex items-center gap-2 font-semibold text-brand-blue hover:underline">
+                    <FileText className="size-4" aria-hidden />
+                    {t("invoice")}
+                  </a>
+                  <div className="flex gap-3 ps-6 text-xs">
+                    <a href={`/admin/orders/${order.id}/invoice?lang=fa`} target="_blank" rel="noopener" className="text-brand-blue hover:underline">فارسی</a>
+                    <a href={`/admin/orders/${order.id}/invoice?lang=en`} target="_blank" rel="noopener" className="text-brand-blue hover:underline">English</a>
+                  </div>
+                  <a href={`/admin/orders/${order.id}/order-form`} target="_blank" rel="noopener" className="flex items-center gap-2 font-semibold text-brand-blue hover:underline">
+                    <ClipboardList className="size-4" aria-hidden />
+                    {t("orderForm")}
+                  </a>
+                </section>
+                <section className="flex flex-col gap-2 rounded-xl bg-white p-5 text-sm ring-1 ring-foreground/10">
+                  <h2 className="font-display text-lg font-semibold text-navy">{t("notifications")}</h2>
+                  {notifications.length === 0 ? (
+                    <p className="text-muted-foreground">{t("noNotifications")}</p>
+                  ) : (
+                    <ul className="flex flex-col divide-y">
+                      {notifications.map((n) => (
+                        <li key={n.id} className="flex flex-col gap-1 py-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium">
+                              {t.has(`notificationTypes.${n.type}` as never) ? t(`notificationTypes.${n.type}` as never) : n.type}
+                              {n.type === "ORDER_STATUS_UPDATE" && ` (${tStatus(n.idempotencyKey.split(":")[2] as never)})`}
+                            </span>
+                            <Badge variant={n.status === "SENT" ? "success" : n.status === "FAILED" ? "destructive" : "warning"}>{t(`notificationStatus.${n.status}`)}</Badge>
+                          </div>
+                          <span dir="ltr" className="text-start text-xs text-muted-foreground">{n.recipient}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {format.dateTime(n.sentAt ?? n.createdAt, { dateStyle: "medium", timeStyle: "short" })} · {format.number(n.attempts)}×
+                          </span>
+                          {n.status !== "SENT" && (
+                            <>
+                              {n.error && <span dir="ltr" className="text-start text-xs text-destructive">{n.error}</span>}
+                              <ResendButton logId={n.id} label={t("retry")} />
+                            </>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
                 <section className="flex flex-col gap-1 rounded-xl bg-white p-5 text-sm ring-1 ring-foreground/10">
                   <h2 className="mb-1 font-display text-lg font-semibold text-navy">{t("customerInfo")}</h2>

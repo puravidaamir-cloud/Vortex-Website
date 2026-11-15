@@ -6,6 +6,12 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // react-pdf loads fonts and its layout engine at runtime: keep it out of the server bundle.
+  serverExternalPackages: ["@react-pdf/renderer"],
+  // PDFs (invoice, order form) read these files by path, so they must ship with every server route.
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/vazirmatn/fonts/ttf/Vazirmatn-Regular.ttf", "./node_modules/vazirmatn/fonts/ttf/Vazirmatn-Bold.ttf", "./public/brand/logo-white.png"],
+  },
   logging: {
     // Dev-only: Next logs every Server Function call WITH its arguments, which
     // would print passwords from the auth actions (brief §5: never log passwords).

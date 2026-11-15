@@ -1,12 +1,14 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { requireArea } from "@/lib/admin/guard";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { db } from "@/lib/db";
 import { OrderStatus } from "@/lib/generated/prisma/enums";
 import { logger } from "@/lib/logger";
+import { notifyOrderStatus, resendByKey } from "@/lib/orders/notify";
 
 import { TRANSITIONS } from "./order-status";
 
@@ -44,8 +46,19 @@ export async function changeOrderStatusAction(input: { orderId: string; from: Or
     return { ok: false, error: "unknown" };
   }
 
-  // Phase 6 emails the customer about the new status from here.
+  // Each transition emails the customer (brief §8), after the response.
+  after(() => notifyOrderStatus(orderId, to));
   if (to === "CANCELLED") updateTag(CATALOG_TAG);
   refresh();
   return { ok: true };
+}
+
+/** Re-sends a FAILED or stuck PENDING order email from /admin/orders/[id] (brief §6: retryable). */
+export async function resendNotificationAction(logId: string): Promise<{ ok: boolean }> {
+  await requireArea("orders");
+  const log = await db.notificationLog.findUnique({ where: { id: String(logId) }, select: { idempotencyKey: true, status: true } });
+  if (!log || log.status === "SENT") return { ok: false };
+  const result = await resendByKey(log.idempotencyKey);
+  refresh();
+  return { ok: result.status === "sent" || result.status === "previewed" || result.status === "skipped" };
 }

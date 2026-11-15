@@ -180,6 +180,49 @@
       "message": "Message",
       "replyHint": "Reply to this email to answer the sender directly.",
       "emailSubject": "Website enquiry from {name}"
+    },
+    "orderConfirmation": {
+      "subject": "Order {number} received",
+      "preview": "Thanks for your order {number}. We'll confirm it shortly.",
+      "heading": "Thanks for your order",
+      "body": "We have received order {number}. Our sales team will confirm it shortly, and we'll email you again when it ships.",
+      "eta": "Estimated shipping date: we'll confirm it once your order is processed.",
+      "invoiceAttached": "Your invoice is attached as a PDF.",
+      "viewOrder": "View your order",
+      "shipTo": "Shipping to"
+    },
+    "staffOrder": {
+      "subject": "New order {number} from {customer}",
+      "preview": "New order {number}: {total}",
+      "heading": "New order received",
+      "body": "{customer} placed order {number}. The warehouse order form is attached as a PDF.",
+      "open": "Open in the admin portal",
+      "customer": "Customer",
+      "poNumber": "PO number",
+      "notes": "Notes"
+    },
+    "orderStatus": {
+      "subject": "Order {number}: {status}",
+      "preview": "Your order {number} is now {status}.",
+      "heading": "Order update",
+      "bodies": {
+        "CONFIRMED": "Good news: we have confirmed order {number} and will start preparing it.",
+        "PROCESSING": "Order {number} is being prepared in our warehouse.",
+        "SHIPPED": "Order {number} has shipped.",
+        "DELIVERED": "Order {number} has been delivered. Thank you for your business.",
+        "CANCELLED": "Order {number} has been cancelled. If you didn't expect this, please contact us.",
+        "PENDING": "Order {number} is waiting for confirmation."
+      },
+      "viewOrder": "View your order"
+    },
+    "table": {
+      "item": "Item",
+      "qty": "Qty",
+      "amount": "Amount",
+      "subtotal": "Subtotal",
+      "tax": "Tax",
+      "shipping": "Shipping",
+      "total": "Total"
     }
   },
   "Portal": {
@@ -488,7 +531,6 @@
     "poNumber": "PO number",
     "notes": "Notes",
     "reorder": "Order again",
-    "invoiceSoon": "Invoice downloads arrive in a later update.",
     "back": "All orders",
     "recent": "Recent orders",
     "viewAll": "View all orders",
@@ -499,7 +541,8 @@
       "SHIPPED": "Shipped",
       "DELIVERED": "Delivered",
       "CANCELLED": "Cancelled"
-    }
+    },
+    "downloadInvoice": "Download invoice (PDF)"
   },
   "Admin": {
     "nav": {
@@ -565,8 +608,23 @@
       "created": "Order placed",
       "by": "by {name}",
       "finalStatus": "This order is in a final status.",
-      "pdfSoon": "The PDF order form arrives in a later update.",
-      "stale": "The order status changed meanwhile. Reload the page."
+      "stale": "The order status changed meanwhile. Reload the page.",
+      "documents": "Documents",
+      "invoice": "Invoice (PDF)",
+      "orderForm": "Warehouse order form (PDF)",
+      "notifications": "Emails",
+      "noNotifications": "No emails sent for this order yet.",
+      "retry": "Send again",
+      "notificationTypes": {
+        "ORDER_CONFIRMATION": "Order confirmation to customer",
+        "STAFF_ORDER_NOTIFICATION": "New order to staff",
+        "ORDER_STATUS_UPDATE": "Status update to customer"
+      },
+      "notificationStatus": {
+        "PENDING": "Pending",
+        "SENT": "Sent",
+        "FAILED": "Failed"
+      }
     },
     "products": {
       "title": "Products",
@@ -706,5 +764,33 @@
       "user_reactivate": "Reactivated",
       "settings_update": "Settings changed"
     }
+  },
+  "Pdf": {
+    "invoiceTitle": "Invoice",
+    "orderFormTitle": "Warehouse order form",
+    "orderNumber": "Order number",
+    "date": "Date",
+    "status": "Status",
+    "billTo": "Bill to",
+    "shipTo": "Ship to",
+    "customer": "Customer",
+    "poNumber": "PO number",
+    "notes": "Notes",
+    "item": "Item",
+    "sku": "Part no.",
+    "qty": "Qty",
+    "unitPrice": "Unit price",
+    "amount": "Amount",
+    "picked": "Picked",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "shipping": "Shipping",
+    "total": "Total",
+    "totalQty": "Total quantity",
+    "lines": "{count, plural, one {# line} other {# lines}}",
+    "generated": "Generated electronically by the Vortex ordering platform on {date}.",
+    "page": "Page {page} of {total}",
+    "packedBy": "Packed by",
+    "checkedBy": "Checked by"
   }
 }

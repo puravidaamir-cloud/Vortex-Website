@@ -17,6 +17,8 @@ type SendEmailInput = {
   /** Same key → sent at most once (brief §6: idempotent, logged in NotificationLog). */
   idempotencyKey: string;
   orderId?: string;
+  /** PDFs etc. (invoice, order form). */
+  attachments?: { filename: string; content: Buffer }[];
   /** Dev-only: logged next to the preview file so links can be clicked from the terminal. */
   devLink?: string;
 };
@@ -59,6 +61,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     await mkdir(DEV_OUTBOX, { recursive: true });
     const file = path.join(DEV_OUTBOX, `${Date.now()}-${input.type.toLowerCase()}.html`);
     await writeFile(file, html, "utf8");
+    for (const a of input.attachments ?? []) await writeFile(file.replace(/.html$/, `-${a.filename}`), a.content);
     await db.notificationLog.update({ where: { id: log.id }, data: { status: "SENT", sentAt: new Date(), providerId: "dev-outbox" } });
     logger.info("email.dev_outbox", { type: input.type, to: recipient, file, link: input.devLink });
     return { status: "previewed" };
@@ -73,6 +76,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
         subject: input.subject,
         html,
         text,
+        attachments: input.attachments?.map((a) => ({ filename: a.filename, content: a.content })),
       },
       { idempotencyKey: input.idempotencyKey },
     );

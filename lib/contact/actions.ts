@@ -5,27 +5,16 @@ import { headers } from "next/headers";
 import { buildContactEmail } from "@/emails/contact";
 import { isAppLocale } from "@/i18n/routing";
 import type { FieldErrors } from "@/lib/auth/actions";
-import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
 import { logger } from "@/lib/logger";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import type { ValidationKey } from "@/lib/validation/auth";
 import { contactSchema, type ContactInput } from "@/lib/validation/contact";
+import { getStaffEmails } from "@/lib/settings";
 
 export type ContactResult = { ok: true } | { ok: false; error?: "rate_limited" | "unknown"; fieldErrors?: FieldErrors };
 
 const CONTACT_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 }; // 5 messages per hour per IP (brief §5)
-
-/** Staff recipients: admin setting first (Phase 5 UI), env fallback. */
-async function staffRecipients(): Promise<string[]> {
-  const setting = await db.setting.findUnique({ where: { key: "notifications" } });
-  const fromSetting =
-    setting?.value && typeof setting.value === "object" && !Array.isArray(setting.value) && Array.isArray(setting.value.staffEmails)
-      ? setting.value.staffEmails.filter((e): e is string => typeof e === "string")
-      : [];
-  const fromEnv = (process.env.STAFF_NOTIFICATION_EMAILS ?? "").split(",").map((e) => e.trim());
-  return [...new Set([...fromSetting, ...fromEnv].filter((e) => e.includes("@")))];
-}
 
 export async function sendContactAction(input: ContactInput, locale: string): Promise<ContactResult> {
   const parsed = contactSchema.safeParse(input);
@@ -43,7 +32,7 @@ export async function sendContactAction(input: ContactInput, locale: string): Pr
     return { ok: false, error: "rate_limited" };
   }
 
-  let to = await staffRecipients();
+  let to = await getStaffEmails();
   if (to.length === 0) {
     if (process.env.NODE_ENV === "production") {
       logger.error("contact.no_recipients", {});

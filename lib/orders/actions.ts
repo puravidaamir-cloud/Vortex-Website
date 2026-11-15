@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { refresh, updateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import { computeTotals, lineTotal } from "@/lib/cart/pricing";
 import { db } from "@/lib/db";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { logger } from "@/lib/logger";
+import { notifyOrderPlaced } from "@/lib/orders/notify";
 import { rateLimit } from "@/lib/rate-limit";
 import { getCommerceSettings } from "@/lib/settings";
 import { checkoutSchema, type AddressSnapshot, type CheckoutInput } from "@/lib/validation/checkout";
@@ -66,8 +68,9 @@ export async function placeOrderAction(input: CheckoutInput, meta: { clientReque
   const settings = await getCommerceSettings();
 
   let orderNumber: string;
+  let orderId: string;
   try {
-    orderNumber = await db.$transaction(
+    ({ orderNumber, orderId } = await db.$transaction(
       async (tx) => {
         const cart = await tx.cart.findUnique({
           where: { userId: user.id },
@@ -143,10 +146,10 @@ export async function placeOrderAction(input: CheckoutInput, meta: { clientReque
             diff: { orderNumber: number, total: strings.total, currency: [...currencies][0], lines: items.length },
           },
         });
-        return number;
+        return { orderNumber: number, orderId: order.id };
       },
       { timeout: 20_000, maxWait: 10_000 },
-    );
+    ));
   } catch (error) {
     if (error instanceof CheckoutFailure) {
       if (error.code === "prices_changed") refresh(); // re-render the summary with current prices
@@ -161,8 +164,10 @@ export async function placeOrderAction(input: CheckoutInput, meta: { clientReque
     return { ok: false, error: "unknown" };
   }
 
-  // Phase 6 sends the customer confirmation and the staff notification (with PDF) from here.
   logger.info("order.placed", { orderNumber, userId: user.id });
+  // Confirmation (+ invoice PDF) to the buyer and notification (+ order form PDF)
+  // to staff, sent after the response so the redirect isn't held up by PDFs/Resend.
+  after(() => notifyOrderPlaced(orderId));
   // Stock changed: catalog availability badges must not wait for the hourly cache refresh.
   updateTag(CATALOG_TAG);
   // The header cart badge lives in the layout, which a redirect alone doesn't re-render.

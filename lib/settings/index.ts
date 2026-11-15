@@ -29,6 +29,18 @@ export async function getCommerceSettings(): Promise<CommerceSettings> {
   };
 }
 
+/**
+ * Staff recipients for order and contact notifications: the admin setting
+ * first, STAFF_NOTIFICATION_EMAILS as a fallback. Read fresh, never cached.
+ */
+export async function getStaffEmails(): Promise<string[]> {
+  const row = await db.setting.findUnique({ where: { key: "notifications" } });
+  const v = row?.value && typeof row.value === "object" && !Array.isArray(row.value) ? row.value : {};
+  const fromSetting = Array.isArray(v.staffEmails) ? v.staffEmails.filter((e): e is string => typeof e === "string") : [];
+  const fromEnv = (process.env.STAFF_NOTIFICATION_EMAILS ?? "").split(",").map((e) => e.trim());
+  return [...new Set([...fromSetting, ...fromEnv].filter((e) => e.includes("@")))];
+}
+
 export async function getCompanyInfo(): Promise<CompanyInfo> {
   "use cache";
   cacheLife("hours");
