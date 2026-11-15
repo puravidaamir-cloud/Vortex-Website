@@ -7,7 +7,7 @@ import { AvailabilityBadge } from "@/components/catalog/AvailabilityBadge";
 import { KitContents } from "@/components/catalog/KitContents";
 import { PriceGate, PriceGateSkeleton } from "@/components/catalog/PriceGate";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { ProductVisual } from "@/components/catalog/ProductVisual";
+import { ProductGallery } from "@/components/catalog/ProductGallery";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -140,7 +140,13 @@ async function ProductContent({ params }: Pick<PageProps<"/[locale]/products/[sl
       </nav>
 
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <ProductVisual sku={product.sku} image={product.images[0]} alt={product.images[0] ? product.name : t("imageAlt", { name: product.name })} size="hero" />
+        <ProductGallery
+          images={product.images}
+          sku={product.sku}
+          alt={product.name}
+          placeholderAlt={t("imageAlt", { name: product.name })}
+          labels={{ gallery: t("gallery"), photos: product.images.map((_, i) => t("showPhoto", { number: i + 1 })) }}
+        />
 
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">

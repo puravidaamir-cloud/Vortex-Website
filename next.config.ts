@@ -26,7 +26,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' blob: data: ${imageOrigin()}`.trim(),
   "font-src 'self'",
-  "connect-src 'self'",
+  // Dev: hot reload uses a WebSocket, which some browsers don't count as 'self'.
+  `connect-src 'self'${isDev ? " ws://localhost:* ws://127.0.0.1:*" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -54,9 +55,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // react-pdf loads fonts and its layout engine at runtime: keep it out of the server bundle.
   serverExternalPackages: ["@react-pdf/renderer"],
-  // PDFs (invoice, order form) read these files by path, so they must ship with every server route.
+  // PDFs (invoice, order form) read the fonts and logo by path, so they must ship with every server route.
+  // public/images ships too: pages check which site photos exist (lib/images/site.ts).
   outputFileTracingIncludes: {
-    "/**": ["./node_modules/vazirmatn/fonts/ttf/Vazirmatn-Regular.ttf", "./node_modules/vazirmatn/fonts/ttf/Vazirmatn-Bold.ttf", "./public/brand/logo-white.png"],
+    "/**": [
+      "./node_modules/vazirmatn/fonts/ttf/Vazirmatn-Regular.ttf",
+      "./node_modules/vazirmatn/fonts/ttf/Vazirmatn-Bold.ttf",
+      "./public/brand/logo-white.png",
+      "./public/images/**/*",
+    ],
   },
   logging: {
     // Dev-only: Next logs every Server Function call WITH its arguments, which

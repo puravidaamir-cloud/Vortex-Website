@@ -39,7 +39,27 @@
       "grease": "90 g grease",
       "snapRing": "Snap ring",
       "nut": "Axle nut"
-    }
+    },
+    "hero": {
+      "scrollHint": "Scroll to look inside",
+      "caption": "Inside a Vortex drive shaft",
+      "stageLabel": "Exploded view of a drive shaft: outer CV joint, cage and balls, boots, shaft, tripod and inner joint.",
+      "parts": {
+        "outerJoint": "Outer CV joint",
+        "outerCage": "Cage and balls",
+        "outerBoot": "Outer boot",
+        "shaft": "Shaft",
+        "innerBoot": "Inner boot",
+        "innerTripod": "Tripod",
+        "innerJoint": "Inner joint"
+      }
+    },
+    "images": {
+      "quality": "Vortex CV joints at quality inspection",
+      "trade": "Vortex cartons ready for dispatch to trade customers"
+    },
+    "tradeEyebrow": "Trade accounts",
+    "qualityEyebrow": "IATF 16949"
   },
   "Auth": {
     "fields": {
@@ -349,7 +369,9 @@
     "imageAlt": "{name}, line drawing",
     "priceOnRequest": "Price on request",
     "priceOnRequestBody": "This part is not priced online yet. Contact our sales team for a quote.",
-    "contactSales": "Contact sales"
+    "contactSales": "Contact sales",
+    "gallery": "Product photos",
+    "showPhoto": "Show photo {number}"
   },
   "Specs": {
     "labels": {
@@ -388,7 +410,13 @@
     "tradeBody": "We sell to distributors, wholesalers and workshops rather than to the public. Trade customers order online, follow every order and download invoices from their account.",
     "brandTitle": "The Vortex brand",
     "brandBody": "The Vortex name and V mark appear on every box, tube and carton we ship. The Vortex and V trademarks are owned by KaroVira Intl. P.S.",
-    "cta": "Browse the catalog"
+    "cta": "Browse the catalog",
+    "images": {
+      "hero": "The Vortex warehouse",
+      "supply": "Vortex CV joints, drive shafts and tripods",
+      "trade": "Orders packed for distributors and workshops",
+      "brand": "Vortex product boxes and cartons"
+    }
   },
   "Quality": {
     "metaTitle": "Quality & certification",

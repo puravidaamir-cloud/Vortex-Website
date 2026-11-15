@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import "../globals.css";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { dirFor, isAppLocale, routing } from "@/i18n/routing";
@@ -38,12 +39,18 @@ export default async function PublicRootLayout({ children, params }: LayoutProps
   return (
     <html lang={locale} dir={dirFor(locale)} className={cn("h-full font-sans antialiased", fontVariables)}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
+        {/* Scroll-reveal content starts hidden; without JavaScript, show it. */}
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <NextIntlClientProvider>
-          <SiteHeader />
-          <div id="main" className="flex flex-1 flex-col">
-            {children}
-          </div>
-          <SiteFooter />
+          <MotionProvider>
+            <SiteHeader />
+            <div id="main" className="flex flex-1 flex-col">
+              {children}
+            </div>
+            <SiteFooter />
+          </MotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

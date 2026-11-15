@@ -1,43 +1,57 @@
 import Image from "next/image";
-import { CVJointLineArt, PatternBg } from "@/components/brand";
+import { CVJointLineArt } from "@/components/brand";
 import { cn } from "@/lib/utils";
 
 /**
- * Product image area: the primary uploaded photo when there is one, otherwise
- * the packaging look (navy panel, faint logo pattern, white line-art joint)
- * with the part number like a box label.
+ * Product image area (4:3). Shows the uploaded photo when there is one;
+ * otherwise a light studio-style placeholder with a faint line drawing and the
+ * part number, so cards stay clean until photos are uploaded in admin.
+ *
+ * Product photos: 1600 × 1200 px (4:3), part centred on a white or transparent
+ * background. They are uploaded per product in /admin/products.
  */
 export function ProductVisual({
   sku,
   alt,
   image,
   size = "card",
+  priority = false,
   className,
 }: {
   sku: string;
   alt: string;
   image?: string;
   size?: "card" | "hero";
+  priority?: boolean;
   className?: string;
 }) {
+  const frame = cn("relative isolate aspect-[4/3] overflow-hidden", size === "hero" && "rounded-2xl ring-1 ring-foreground/10", className);
   if (image) {
     return (
-      <div className={cn("relative aspect-[4/3] overflow-hidden bg-white", size === "hero" && "rounded-xl ring-1 ring-foreground/10", className)}>
-        {/* Uploads live on S3/R2 (or /uploads in dev); served as-is. */}
-        <Image src={image} alt={alt} fill unoptimized sizes={size === "hero" ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1280px) 25vw, 50vw"} className="object-contain p-4" />
+      <div className={cn(frame, "bg-white")}>
+        {/* Uploads live on S3/R2 (or /uploads in dev) and are served as-is. */}
+        <Image
+          src={image}
+          alt={alt}
+          fill
+          unoptimized
+          priority={priority}
+          sizes={size === "hero" ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"}
+          className={cn("object-contain transition-transform duration-700 ease-out group-hover:scale-105", size === "hero" ? "p-6 sm:p-10" : "p-4")}
+        />
       </div>
     );
   }
   return (
-    <div
-      role="img"
-      aria-label={alt}
-      className={cn("surface-navy relative isolate flex overflow-hidden", size === "hero" ? "aspect-[4/3] rounded-xl" : "aspect-[4/3]", className)}
-    >
-      <PatternBg tone="white" opacity={0.05} />
-      <CVJointLineArt className={cn("absolute -end-4 -bottom-6 opacity-90", size === "hero" ? "w-3/4" : "w-2/3")} />
+    <div role="img" aria-label={alt} className={cn(frame, "flex bg-[linear-gradient(135deg,#eef2f6_0%,#fbfcfd_45%,#e3e9ef_100%)]")}>
+      <CVJointLineArt
+        className={cn(
+          "absolute -end-4 -bottom-6 text-navy/15 transition-transform duration-700 ease-out group-hover:scale-105",
+          size === "hero" ? "w-3/4" : "w-2/3",
+        )}
+      />
       {/* SKUs are Latin, so they stay LTR inside Farsi pages. */}
-      <span dir="ltr" className="relative m-3 self-start rounded-sm bg-white/10 px-2 py-1 font-display text-sm font-semibold tracking-wider">
+      <span dir="ltr" className="relative m-3 self-start rounded-md bg-white/90 px-2 py-1 font-display text-sm font-semibold tracking-wider text-navy ring-1 ring-foreground/10">
         {sku}
       </span>
     </div>

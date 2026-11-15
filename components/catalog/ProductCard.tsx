@@ -9,7 +9,7 @@ export async function ProductCard({ product, headingLevel = "h3" }: { product: C
   const makes = [...new Set(product.fitment.map((f) => f.make))];
   const Heading = headingLevel;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-foreground/10 transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-foreground/10 transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10 focus-within:ring-2 focus-within:ring-ring motion-reduce:hover:translate-y-0">
       <ProductVisual sku={product.sku} image={product.images[0]} alt={product.images[0] ? product.name : tProduct("imageAlt", { name: product.name })} />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="eyebrow">{product.category.name}</p>
