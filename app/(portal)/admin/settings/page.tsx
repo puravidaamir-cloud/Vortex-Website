@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AdminHeader, AdminPage } from "@/components/admin/AdminPage";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { TestEmailForm } from "@/components/admin/TestEmailForm";
 import { db } from "@/lib/db";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,7 +17,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : typeof v === "number" ?
 export default function SettingsPage() {
   return (
     <AdminPage area="settings">
-      {async () => {
+      {async (user) => {
         const [t, rows] = await Promise.all([getTranslations("Admin.settings"), db.setting.findMany()]);
         const get = (key: string) => obj(rows.find((r) => r.key === key)?.value);
         const company = get("company");
@@ -33,6 +34,7 @@ export default function SettingsPage() {
                 flatShipping: str(commerce.flatShipping) || "0",
               }}
             />
+            <TestEmailForm defaultTo={user.email} />
           </>
         );
       }}

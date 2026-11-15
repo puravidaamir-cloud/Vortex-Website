@@ -50,6 +50,7 @@ enum NotificationType {
   ORDER_STATUS_UPDATE
   PRICE_UPDATE
   CONTACT_FORM
+  TEST_EMAIL
 }
 
 enum NotificationStatus {

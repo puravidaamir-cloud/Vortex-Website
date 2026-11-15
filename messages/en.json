@@ -223,6 +223,15 @@
       "tax": "Tax",
       "shipping": "Shipping",
       "total": "Total"
+    },
+    "test": {
+      "subject": "Vortex test email",
+      "preview": "Email delivery check from the Vortex platform.",
+      "heading": "Email delivery works",
+      "body": "If you can read this, the Vortex platform can send branded email through Resend.",
+      "attachment": "The invoice for the most recent order is attached, to check PDF attachments.",
+      "button": "Open the admin portal",
+      "sent": "Sent from {site} on {time}."
     }
   },
   "Portal": {
@@ -752,7 +761,14 @@
       "currency": "Currency",
       "taxRate": "Tax rate (%)",
       "flatShipping": "Flat shipping per order (IRR)",
-      "invalidEmails": "One or more emails are invalid."
+      "invalidEmails": "One or more emails are invalid.",
+      "testEmail": "Test email",
+      "testEmailHint": "Sends a branded test email through Resend, with the latest order invoice attached, to check delivery.",
+      "testEmailTo": "Send to",
+      "sendTest": "Send test email",
+      "testSent": "Test email sent to {email}.",
+      "testPreviewed": "No RESEND_API_KEY: the email was written to .emails/ instead of being sent.",
+      "testFailed": "Sending failed: {error}"
     },
     "audit": {
       "order_create": "Order placed",
