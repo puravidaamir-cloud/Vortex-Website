@@ -2,7 +2,6 @@ import { Column, Heading, Hr, Row, Section, Text } from "@react-email/components
 import { createTranslator } from "next-intl";
 import { loadMessages } from "@/i18n/request";
 import { PORTAL_LOCALE, type AppLocale } from "@/i18n/routing";
-import { siteUrl } from "@/i18n/paths";
 import { brand, EmailLayout } from "./components/EmailLayout";
 
 type Enquiry = { name: string; company?: string; email: string; phone?: string; subject?: string; message: string; siteLocale: AppLocale };
@@ -29,7 +28,7 @@ export async function buildContactEmail(enquiry: Enquiry) {
   return {
     subject: t("contact.emailSubject", { name: enquiry.name }),
     react: (
-      <EmailLayout locale={locale} preview={t("contact.preview")} legal={t("legal")} siteUrl={siteUrl()}>
+      <EmailLayout locale={locale} preview={t("contact.preview")} legal={t("legal")}>
         <Heading as="h1" style={{ fontSize: 22, lineHeight: "30px", margin: "0 0 12px", color: brand.navy }}>
           {t("contact.heading")}
         </Heading>

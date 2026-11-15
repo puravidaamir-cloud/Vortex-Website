@@ -14,14 +14,14 @@ export type ActionEmailCopy = {
   legal: string;
 };
 
-type Props = { locale: AppLocale; siteUrl: string; actionUrl: string; copy: ActionEmailCopy };
+type Props = { locale: AppLocale; actionUrl: string; copy: ActionEmailCopy };
 
 /** One call to action (verify email, reset password) inside the branded layout. */
-export function ActionEmail({ locale, siteUrl, actionUrl, copy }: Props) {
+export function ActionEmail({ locale, actionUrl, copy }: Props) {
   const text = { fontSize: 15, lineHeight: "24px", color: brand.navy, margin: "0 0 16px" } as const;
   const small = { fontSize: 13, lineHeight: "20px", color: brand.muted, margin: "0 0 12px" } as const;
   return (
-    <EmailLayout locale={locale} preview={copy.preview} legal={copy.legal} siteUrl={siteUrl}>
+    <EmailLayout locale={locale} preview={copy.preview} legal={copy.legal}>
       <Heading as="h1" style={{ fontSize: 22, lineHeight: "30px", margin: "0 0 20px", color: brand.navy }}>
         {copy.heading}
       </Heading>

@@ -39,7 +39,6 @@ export async function sendTestEmailAction(to: string): Promise<TestEmailResult> 
     react: (
       <ActionEmail
         locale={locale}
-        siteUrl={siteUrl()}
         actionUrl={`${siteUrl()}/admin`}
         copy={{
           preview: t("test.preview"),

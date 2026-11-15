@@ -92,7 +92,8 @@
       "errors": {
         "rate_limited": "تعداد تلاش‌ها بیش از حد مجاز است. لطفاً بعداً دوباره تلاش کنید.",
         "unknown": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
-      }
+      },
+      "agree": "با افتتاح حساب، <terms>شرایط تجارت</terms> و <privacy>سیاست حریم خصوصی</privacy> را می‌پذیرید."
     },
     "forgot": {
       "metaTitle": "بازنشانی رمز عبور",
@@ -291,7 +292,11 @@
     "trade": "مشتریان تجاری",
     "login": "ورود خریداران",
     "register": "افتتاح حساب تجاری",
-    "rights": "© KaroVira Intl. P.S."
+    "rights": "© KaroVira Intl. P.S.",
+    "legal": "قوانین",
+    "terms": "شرایط تجارت",
+    "privacy": "حریم خصوصی",
+    "trademarks": "علائم تجاری"
   },
   "Catalog": {
     "metaTitle": "محصولات",
@@ -808,5 +813,14 @@
     "page": "صفحه {page} از {total}",
     "packedBy": "بسته‌بندی توسط",
     "checkedBy": "کنترل توسط"
+  },
+  "Legal": {
+    "updated": "آخرین به‌روزرسانی: {date}",
+    "nav": "صفحات حقوقی",
+    "metaDescription": {
+      "terms": "شرایط حساب‌های تجاری و سفارش‌های ورتکس: قیمت، سفارش، تحویل، ضمانت و مسئولیت.",
+      "privacy": "نحوه جمع‌آوری و استفاده KaroVira Intl. P.S. از داده‌های شخصی در وب‌سایت ورتکس.",
+      "trademarks": "علائم تجاری Vortex و V متعلق به KaroVira Intl. P.S. است."
+    }
   }
 }

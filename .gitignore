@@ -50,3 +50,8 @@ next-env.d.ts
 
 # admin image uploads in development (S3/R2 in production)
 /public/uploads/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

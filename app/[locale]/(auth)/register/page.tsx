@@ -25,6 +25,20 @@ export default async function RegisterPage() {
       }
     >
       <RegisterForm />
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        {t.rich("agree", {
+          terms: (chunks) => (
+            <Link href="/legal/terms" className="underline hover:text-navy">
+              {chunks}
+            </Link>
+          ),
+          privacy: (chunks) => (
+            <Link href="/legal/privacy" className="underline hover:text-navy">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
     </AuthCard>
   );
 }

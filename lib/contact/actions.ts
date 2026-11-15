@@ -7,14 +7,12 @@ import { isAppLocale } from "@/i18n/routing";
 import type { FieldErrors } from "@/lib/auth/actions";
 import { sendEmail } from "@/lib/email/send";
 import { logger } from "@/lib/logger";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { clientIp, LIMITS, rateLimit } from "@/lib/rate-limit";
 import type { ValidationKey } from "@/lib/validation/auth";
 import { contactSchema, type ContactInput } from "@/lib/validation/contact";
 import { getStaffEmails } from "@/lib/settings";
 
 export type ContactResult = { ok: true } | { ok: false; error?: "rate_limited" | "unknown"; fieldErrors?: FieldErrors };
-
-const CONTACT_LIMIT = { limit: 5, windowMs: 60 * 60 * 1000 }; // 5 messages per hour per IP (brief §5)
 
 export async function sendContactAction(input: ContactInput, locale: string): Promise<ContactResult> {
   const parsed = contactSchema.safeParse(input);
@@ -28,7 +26,7 @@ export async function sendContactAction(input: ContactInput, locale: string): Pr
   // Honeypot filled → a bot. Pretend success so it learns nothing.
   if (data.website) return { ok: true };
 
-  if (!rateLimit(`contact:${clientIp(await headers())}`, CONTACT_LIMIT.limit, CONTACT_LIMIT.windowMs).ok) {
+  if (!(await rateLimit(`contact:${clientIp(await headers())}`, LIMITS.contact.limit, LIMITS.contact.windowMs)).ok) {
     return { ok: false, error: "rate_limited" };
   }
 

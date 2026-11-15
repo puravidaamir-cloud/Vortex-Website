@@ -4,6 +4,7 @@ import { routing } from "@/i18n/routing";
 import { getProductSlugs } from "@/lib/catalog/queries";
 
 const STATIC_PAGES = ["/", "/products", "/quality", "/about", "/contact"] as const;
+const LEGAL_PAGES = ["/legal/terms", "/legal/privacy", "/legal/trademarks"] as const;
 
 /** Every public page in both languages, each entry listing its hreflang alternates. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -17,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   return [
     ...STATIC_PAGES.flatMap((p) => entry(p, undefined, p === "/" ? 1 : 0.8)),
+    ...LEGAL_PAGES.flatMap((p) => entry(p, undefined, 0.3)),
     ...products.flatMap((p) => entry(`/products/${p.slug}`, p.updatedAt, 0.6)),
   ];
 }

@@ -26,13 +26,14 @@ export function rtlChunks(text: string): string[] {
   if (!ARABIC.test(clean)) return clean ? [clean] : [];
   const tokens = clean.split(/\s+/).filter(Boolean);
   const kinds = tokens.map(kind);
-  // Neutrals (digits, punctuation) between two Latin tokens join the Latin run;
-  // everywhere else they follow the Farsi context.
+  // Neutrals between two Latin tokens join the Latin run. Numbers right after
+  // Latin text also join it ("Peugeot 405", Unicode bidi rule W7). Everything
+  // else follows the Farsi context.
   const resolved = kinds.map((k, i) => {
     if (k !== "N") return k;
     const prev = kinds.slice(0, i).reverse().find((x) => x !== "N");
     const next = kinds.slice(i + 1).find((x) => x !== "N");
-    return prev === "L" && next === "L" ? "L" : "R";
+    return prev === "L" && (next === "L" || /[0-9]/.test(tokens[i])) ? "L" : "R";
   });
   const out: { text: string; dir: Dir }[] = [];
   tokens.forEach((tok, i) => {

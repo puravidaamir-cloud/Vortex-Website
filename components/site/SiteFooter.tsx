@@ -8,7 +8,7 @@ export async function SiteFooter() {
   return (
     <footer className="surface-navy">
       <VortexAccent size={6} />
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr_1fr] lg:px-8">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr_1fr] lg:px-8">
         <div className="flex flex-col gap-4">
           <Logo tone="inverse" className="h-9 w-auto self-start" />
           <p className="max-w-xs text-sm text-steel-200">{t("tagline")}</p>
@@ -35,6 +35,17 @@ export async function SiteFooter() {
           </Link>
           <Link className={linkClass} href="/register">
             {t("register")}
+          </Link>
+        </FooterColumn>
+        <FooterColumn title={t("legal")}>
+          <Link className={linkClass} href="/legal/terms">
+            {t("terms")}
+          </Link>
+          <Link className={linkClass} href="/legal/privacy">
+            {t("privacy")}
+          </Link>
+          <Link className={linkClass} href="/legal/trademarks">
+            {t("trademarks")}
           </Link>
         </FooterColumn>
       </div>

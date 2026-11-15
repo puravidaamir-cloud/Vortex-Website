@@ -2,7 +2,7 @@
 
 Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.): CV joints, drive shafts and tripods. It replaces www.karovira.com.
 
-> **Status: Phase 6 (Emails & PDFs) is complete.** Phases 1 to 5 delivered the scaffold, brand system, Neon database, EN/FA i18n, auth with RBAC, the bilingual public site, cart and checkout, and the Farsi admin portal with the real IRR catalog (22 items from the 1405/08/11 stock report). Phase 6 adds order emails, status emails, and the invoice and order-form PDFs. Phase 7 (final polish and deploy) is next.
+> **Status: Phase 7 (Final polish & deploy) is in progress.** Phases 1 to 6 delivered the scaffold, brand system, Neon database, EN/FA i18n, auth with RBAC, the bilingual public site, cart and checkout, the Farsi admin portal with the real IRR catalog (22 items from the 1405/08/11 stock report), order and status emails, and the invoice and order-form PDFs. Phase 7 adds security headers, shared rate limiting, the legal pages, tests and Vercel deploy prep.
 
 ## Stack
 
@@ -193,6 +193,25 @@ scripts/brand/  PDF to SVG brand asset pipeline, email PNG export
 - Never use `console.*`; use `lib/logger.ts`, which redacts secret-looking keys.
 - Never use `any`.
 - Every Server Action validates with Zod, then authenticates, then checks the role before it mutates anything.
+
+## Security & hardening (Phase 7)
+
+- **Headers** (`next.config.ts`): CSP, HSTS (production), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP. The CSP is static with `'unsafe-inline'` scripts: nonces need fully dynamic rendering, and this app prerenders static shells (`cacheComponents`). Product images from `S3_PUBLIC_BASE_URL` are allowed in `img-src`.
+- **Rate limits** (`lib/rate-limit`): sign-in, registration, email sends, token checks, the contact form and order creation. With `UPSTASH_REDIS_REST_URL`/`_TOKEN` (or the Vercel Marketplace's `KV_REST_API_*`) the limits are shared across serverless instances. Without them, each instance counts in memory.
+- **Legal pages:** `/legal/terms`, `/legal/privacy`, `/legal/trademarks` in English and Farsi (`lib/legal/content.ts`). Have counsel review the text before launch.
+- **Email logo:** attached inline (CID), so it shows in Gmail and Outlook without loading remote images.
+
+## Tests
+
+- `npm test`: Vitest unit tests (money math, en/fa message parity, Farsi PDF word order, rate limits, validation, order workflow).
+- `npm run test:e2e`: Playwright smoke tests (auth, buyer order flow, admin bulk price update) against a dev server on :3300 with `EMAIL_OUTBOX=1`. They write to the database (and clean up), so run them against a development branch, not production. On Windows they use the installed Edge.
+
+## Deploying to Vercel
+
+1. Import the GitHub repository in Vercel (framework: Next.js; Node 24 from `package.json` `engines`).
+2. Add the environment variables (Project → Settings → Environment Variables), for Production and Preview.
+3. Deploy. The `vercel-build` script runs `prisma generate`, then `prisma migrate deploy` over the direct (unpooled) connection, then `next build`.
+4. After adding a custom domain, set `NEXT_PUBLIC_SITE_URL` to it and redeploy (it is baked into the build). Without it, the site uses Vercel's production `*.vercel.app` domain.
 
 ## Environment variables
 

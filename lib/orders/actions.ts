@@ -13,7 +13,7 @@ import { db } from "@/lib/db";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { logger } from "@/lib/logger";
 import { notifyOrderPlaced } from "@/lib/orders/notify";
-import { rateLimit } from "@/lib/rate-limit";
+import { LIMITS, rateLimit } from "@/lib/rate-limit";
 import { getCommerceSettings } from "@/lib/settings";
 import { checkoutSchema, type AddressSnapshot, type CheckoutInput } from "@/lib/validation/checkout";
 
@@ -29,7 +29,6 @@ class CheckoutFailure extends Error {
   }
 }
 
-const ORDER_LIMIT = { limit: 10, windowMs: 60 * 60 * 1000 }; // brief §5: rate-limit order creation
 const metaSchema = z.object({ clientRequestId: z.uuid(), expectedTotal: z.string().regex(/^\d+\.\d{2}$/), locale: z.string() });
 
 const confirmationPath = (locale: AppLocale, orderNumber: string) => localizedPath(locale, "/checkout/confirmation", { order: orderNumber });
@@ -61,7 +60,7 @@ export async function placeOrderAction(input: CheckoutInput, meta: { clientReque
   const existing = await db.order.findFirst({ where: { clientRequestId, userId: user.id }, select: { orderNumber: true } });
   if (existing) redirect(confirmationPath(locale, existing.orderNumber));
 
-  if (!rateLimit(`order:${user.id}`, ORDER_LIMIT.limit, ORDER_LIMIT.windowMs).ok) return { ok: false, error: "rate_limited" };
+  if (!(await rateLimit(`order:${user.id}`, LIMITS.order.limit, LIMITS.order.windowMs)).ok) return { ok: false, error: "rate_limited" };
 
   const shipping: AddressSnapshot = data.shipping;
   const billing: AddressSnapshot = data.billingSameAsShipping || !data.billing ? data.shipping : data.billing;

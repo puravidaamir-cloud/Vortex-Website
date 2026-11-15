@@ -74,7 +74,7 @@ function Lines({ doc, locale, t }: { doc: OrderDoc; locale: AppLocale; t: T }) {
 
 async function frame(locale: AppLocale, preview: string, children: (t: T) => ReactNode) {
   const t = await emailT(locale);
-  return <EmailLayout locale={locale} preview={preview} legal={t("legal")} siteUrl={siteUrl()}>{children(t)}</EmailLayout>;
+  return <EmailLayout locale={locale} preview={preview} legal={t("legal")}>{children(t)}</EmailLayout>;
 }
 
 export async function buildOrderConfirmationEmail(doc: OrderDoc) {

@@ -85,7 +85,7 @@ export async function registerAction(input: RegisterInput, locale: string): Prom
   const data = parsed.data;
   const userLocale = localeOf(locale);
 
-  if (!rateLimit(`register:${await requestIp()}`, LIMITS.register.limit, LIMITS.register.windowMs).ok) {
+  if (!(await rateLimit(`register:${await requestIp()}`, LIMITS.register.limit, LIMITS.register.windowMs)).ok) {
     return { ok: false, error: "rate_limited" };
   }
 
@@ -146,7 +146,7 @@ export async function resendVerificationAction(input: ForgotPasswordInput): Prom
   const parsed = forgotPasswordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error) };
   const { email } = parsed.data;
-  if (!rateLimit(`verify-send:${await requestIp()}:${email}`, LIMITS.emailSend.limit, LIMITS.emailSend.windowMs).ok) {
+  if (!(await rateLimit(`verify-send:${await requestIp()}:${email}`, LIMITS.emailSend.limit, LIMITS.emailSend.windowMs)).ok) {
     return { ok: false, error: "rate_limited" };
   }
   await sendVerificationEmail(email);
@@ -156,7 +156,7 @@ export async function resendVerificationAction(input: ForgotPasswordInput): Prom
 export async function verifyEmailAction(input: { token: string }): Promise<ActionResult<"invalid" | "expired" | "unknown">> {
   const parsed = verifyEmailSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  if (!rateLimit(`verify:${await requestIp()}`, LIMITS.tokenSubmit.limit, LIMITS.tokenSubmit.windowMs).ok) {
+  if (!(await rateLimit(`verify:${await requestIp()}`, LIMITS.tokenSubmit.limit, LIMITS.tokenSubmit.windowMs)).ok) {
     return { ok: false, error: "invalid" };
   }
 
@@ -180,7 +180,7 @@ export async function forgotPasswordAction(input: ForgotPasswordInput): Promise<
   const parsed = forgotPasswordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error) };
   const { email } = parsed.data;
-  if (!rateLimit(`reset-send:${await requestIp()}:${email}`, LIMITS.emailSend.limit, LIMITS.emailSend.windowMs).ok) {
+  if (!(await rateLimit(`reset-send:${await requestIp()}:${email}`, LIMITS.emailSend.limit, LIMITS.emailSend.windowMs)).ok) {
     return { ok: false, error: "rate_limited" };
   }
 
@@ -208,7 +208,7 @@ export async function resetPasswordAction(input: ResetPasswordInput, locale: str
     const errors = fieldErrors(parsed.error);
     return errors.token ? { ok: false, error: "invalid" } : { ok: false, fieldErrors: errors };
   }
-  if (!rateLimit(`reset:${await requestIp()}`, LIMITS.tokenSubmit.limit, LIMITS.tokenSubmit.windowMs).ok) {
+  if (!(await rateLimit(`reset:${await requestIp()}`, LIMITS.tokenSubmit.limit, LIMITS.tokenSubmit.windowMs)).ok) {
     return { ok: false, error: "invalid" };
   }
 

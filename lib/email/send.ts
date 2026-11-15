@@ -1,8 +1,9 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { render } from "@react-email/components";
 import type { ReactElement } from "react";
 import { Resend } from "resend";
+import { EMAIL_LOGO_CID, EMAIL_LOGO_SRC } from "@/emails/components/EmailLayout";
 import { db } from "@/lib/db";
 import type { NotificationType } from "@/lib/generated/prisma/enums";
 import { logger } from "@/lib/logger";
@@ -27,9 +28,20 @@ export type SendEmailResult = { status: "sent" | "skipped" | "failed" | "preview
 
 const DEV_OUTBOX = path.join(process.cwd(), ".emails");
 
+/**
+ * The header logo travels with each email as an inline (CID) attachment.
+ * Gmail and Outlook block remote images by default and Gmail drops data: URIs,
+ * so this is the one way the logo shows everywhere, before and after deploy.
+ * The file ships with every server route (next.config.ts outputFileTracingIncludes).
+ */
+let logo: Promise<Buffer> | undefined;
+const logoPng = () => (logo ??= readFile(path.join(process.cwd(), "public/brand/logo-white.png")));
+
 let resend: Resend | null | undefined;
 function client(): Resend | null {
-  if (resend === undefined) resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+  // EMAIL_OUTBOX=1 (development and e2e tests only) keeps mail in .emails/ even with a Resend key set.
+  const outbox = process.env.EMAIL_OUTBOX === "1" && process.env.NODE_ENV !== "production";
+  if (resend === undefined) resend = process.env.RESEND_API_KEY && !outbox ? new Resend(process.env.RESEND_API_KEY) : null;
   return resend;
 }
 
@@ -60,7 +72,9 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     }
     await mkdir(DEV_OUTBOX, { recursive: true });
     const file = path.join(DEV_OUTBOX, `${Date.now()}-${input.type.toLowerCase()}.html`);
-    await writeFile(file, html, "utf8");
+    // Browsers can't resolve cid: in a saved file, so the preview embeds the logo.
+    const preview = html.replaceAll(EMAIL_LOGO_SRC, `data:image/png;base64,${(await logoPng()).toString("base64")}`);
+    await writeFile(file, preview, "utf8");
     for (const a of input.attachments ?? []) await writeFile(file.replace(/.html$/, `-${a.filename}`), a.content);
     await db.notificationLog.update({ where: { id: log.id }, data: { status: "SENT", sentAt: new Date(), providerId: "dev-outbox" } });
     logger.info("email.dev_outbox", { type: input.type, to: recipient, file, link: input.devLink });
@@ -76,7 +90,10 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
         subject: input.subject,
         html,
         text,
-        attachments: input.attachments?.map((a) => ({ filename: a.filename, content: a.content })),
+        attachments: [
+          { filename: "vortex-logo.png", content: await logoPng(), contentId: EMAIL_LOGO_CID, contentType: "image/png" },
+          ...(input.attachments ?? []).map((a) => ({ filename: a.filename, content: a.content })),
+        ],
       },
       { idempotencyKey: input.idempotencyKey },
     );

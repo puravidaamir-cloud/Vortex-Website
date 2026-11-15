@@ -92,7 +92,8 @@
       "errors": {
         "rate_limited": "Too many attempts. Please try again later.",
         "unknown": "Something went wrong. Please try again."
-      }
+      },
+      "agree": "By opening an account you agree to the <terms>Terms of trade</terms> and the <privacy>Privacy Policy</privacy>."
     },
     "forgot": {
       "metaTitle": "Reset your password",
@@ -291,7 +292,11 @@
     "trade": "Trade customers",
     "login": "Buyer login",
     "register": "Open a trade account",
-    "rights": "© KaroVira Intl. P.S."
+    "rights": "© KaroVira Intl. P.S.",
+    "legal": "Legal",
+    "terms": "Terms of trade",
+    "privacy": "Privacy",
+    "trademarks": "Trademarks"
   },
   "Catalog": {
     "metaTitle": "Products",
@@ -808,5 +813,14 @@
     "page": "Page {page} of {total}",
     "packedBy": "Packed by",
     "checkedBy": "Checked by"
+  },
+  "Legal": {
+    "updated": "Last updated {date}",
+    "nav": "Legal pages",
+    "metaDescription": {
+      "terms": "Terms for Vortex trade accounts and orders: prices, orders, delivery, warranty and liability.",
+      "privacy": "How KaroVira Intl. P.S. collects and uses personal data on the Vortex website.",
+      "trademarks": "The Vortex and V trademarks are owned by KaroVira Intl. P.S."
+    }
   }
 }

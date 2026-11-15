@@ -31,6 +31,6 @@ export async function buildAuthEmail(opts: {
   };
   return {
     subject: t(`${opts.kind}.subject`),
-    react: <ActionEmail locale={opts.locale} siteUrl={opts.siteUrl} actionUrl={opts.actionUrl} copy={copy} />,
+    react: <ActionEmail locale={opts.locale} actionUrl={opts.actionUrl} copy={copy} />,
   };
 }

@@ -36,7 +36,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // 5 attempts / 15 min per IP + email (brief §5). Checked here, not just in
         // the action, so a direct POST to /api/auth/callback/credentials is limited too.
         const key = `login:${clientIp(request.headers)}:${email}`;
-        if (!rateLimit(key, LIMITS.login.limit, LIMITS.login.windowMs).ok) throw new LoginRateLimited();
+        if (!(await rateLimit(key, LIMITS.login.limit, LIMITS.login.windowMs)).ok) throw new LoginRateLimited();
 
         const user = await db.user.findUnique({
           where: { email },
@@ -49,7 +49,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!user.active) throw new AccountDisabled();
         if (!user.emailVerified) throw new EmailNotVerified();
 
-        resetRateLimit(key);
+        await resetRateLimit(key, LIMITS.login.limit, LIMITS.login.windowMs);
         return { id: user.id, email: user.email, name: user.name, role: user.role, sessionVersion: user.sessionVersion };
       },
     }),
