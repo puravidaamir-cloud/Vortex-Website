@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Dark mode is class-based and currently unused: the brand is light surfaces + navy panels.
+   Keeping the class variant stops shadcn's `dark:` utilities following the OS setting. */
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------------------------------
+   Vortex brand tokens (brief §9, sampled against the packaging PDFs).
+   Generates utilities: bg-navy, text-brand-red, border-steel-200, font-display, …
+   ------------------------------------------------------------------------------------------ */
+@theme {
+  --color-navy: #0b2545;
+  --color-navy-900: #061529;
+  --color-navy-700: #0f2f57;
+  --color-brand-red: #d32f2f;
+  --color-brand-red-600: #b71c1c;
+  --color-brand-blue: #1565c0;
+  --color-brand-blue-600: #0d47a1;
+  --color-brand-blue-200: #90caf9; /* focus ring / links on navy (8.8:1) */
+  --color-steel: #8a99a8;
+  --color-steel-200: #d7dee5;
+  --color-paper: #f7f9fb;
+  --color-watermark: #beb7b6; /* warm grey of the packaging "V" watermark */
+
+  --font-display: var(--font-barlow-condensed), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* shadcn semantic tokens → brand. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display);
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Squarer corners than shadcn's default — industrial, matches the box die-lines. */
+  --radius: 0.375rem;
+
+  --background: #ffffff;
+  --foreground: var(--color-navy); /* 15.2:1 */
+  --card: #ffffff;
+  --card-foreground: var(--color-navy);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-navy);
+  --primary: var(--color-navy);
+  --primary-foreground: #ffffff;
+  --secondary: #e9eef3;
+  --secondary-foreground: var(--color-navy);
+  --muted: var(--color-paper);
+  --muted-foreground: #4b5b6c; /* 7.0:1 on white, 6.6:1 on paper */
+  --accent: #e9eef3;
+  --accent-foreground: var(--color-navy);
+  --destructive: var(--color-brand-red-600);
+  --cta: var(--color-brand-red); /* white text 4.98:1 */
+  --cta-foreground: #ffffff;
+  --border: var(--color-steel-200);
+  --input: #b9c4cf;
+  --ring: var(--color-brand-blue);
+  --eyebrow: var(--color-brand-blue);
+
+  --chart-1: var(--color-navy);
+  --chart-2: var(--color-brand-blue);
+  --chart-3: var(--color-brand-red);
+  --chart-4: var(--color-steel);
+  --chart-5: var(--color-navy-700);
+
+  --sidebar: var(--color-navy);
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: var(--color-brand-red);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--color-navy-700);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: var(--color-navy-700);
+  --sidebar-ring: var(--color-brand-blue-200);
+}
+
+/* Navy panel: re-points semantic tokens so shadcn components (Card, muted text, focus ring)
+   stay legible and AA-compliant when placed on navy. */
+@utility surface-navy {
+  background-color: var(--color-navy);
+  color: #ffffff;
+  --foreground: #ffffff;
+  --card: var(--color-navy);
+  --card-foreground: #ffffff;
+  --muted: var(--color-navy-700);
+  --muted-foreground: var(--color-steel-200);
+  --border: var(--color-navy-700);
+  --ring: var(--color-brand-blue-200);
+  --eyebrow: var(--color-steel-200);
+}
+
+/* Small uppercase kicker above headings. */
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--eyebrow);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.11); colour follows --ring per surface. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

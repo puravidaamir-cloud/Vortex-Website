@@ -1,1 +1,101 @@
-# Vortex-Website
+# Vortex Website
+
+Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.): CV joints, drive shafts and tripods. It replaces www.karovira.com.
+
+> **Status: Phase 1 (Scaffold) is complete.** The project has its scaffold, dependencies, brand tokens, brand components and a dev-only design system page. Data, auth, the public site, ordering, admin, emails and PDFs come in Phases 2 to 7.
+
+## Stack
+
+| Concern | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Server Components, Server Actions, `cacheComponents`) |
+| Language | TypeScript, strict mode |
+| Styling | Tailwind CSS v4 (CSS-first `@theme` tokens) and shadcn/ui (`base-nova` style, built on Base UI) |
+| Auth | Auth.js v5 (Credentials, bcrypt, JWT) *(Phase 2)* |
+| Database | PostgreSQL on Neon, via Prisma *(Phase 2)* |
+| Email / PDF | Resend and React Email; @react-pdf/renderer *(Phase 6)* |
+| Storage | S3-compatible: R2 or S3 *(Phase 5)* |
+| Validation | Zod, react-hook-form |
+| i18n | next-intl: EN, FR, DE, ES *(scaffolded later)* |
+
+## Getting started
+
+Requirements: Node 20.9 or later (developed on Node 24) and npm.
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values as phases need them
+npm run dev                  # http://localhost:3000
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Starts the dev server (Turbopack) |
+| `npm run build` | Builds for production |
+| `npm run lint` | Runs ESLint (`no-explicit-any` and `no-console` are errors) |
+| `npm run typecheck` | Generates route types (`next typegen`), then runs `tsc --noEmit` |
+| `npm run brand:generate` | Regenerates the brand SVGs and path data from `pdf-source/*.pdf` |
+
+> The brief names pnpm. pnpm isn't installed on the development machine, so the project uses npm. To switch, run `corepack enable` then `pnpm import`.
+
+## Design system
+
+Open **http://localhost:3000/design-system** in development. It returns 404 in production.
+
+### Tokens (`app/globals.css`)
+
+Tailwind v4 has no `tailwind.config.ts`. Brand tokens live in `@theme` in `app/globals.css` and produce utilities such as `bg-navy`, `text-brand-red` and `border-steel-200`.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `navy` / `navy-900` / `navy-700` | `#0B2545` / `#061529` / `#0F2F57` | Primary dark, panels, text |
+| `brand-red` / `brand-red-600` | `#D32F2F` / `#B71C1C` | Primary call to action only (`<Button variant="cta">`) |
+| `brand-blue` / `brand-blue-600` | `#1565C0` / `#0D47A1` | Links, focus ring |
+| `steel` / `steel-200` | `#8A99A8` / `#D7DEE5` | Muted text on navy, borders |
+| `paper` | `#F7F9FB` | Alternate light sections |
+| `watermark` | `#BEB7B6` | Grey "V" watermark (decorative) |
+
+Fonts: **Inter** for body text (`font-sans`) and **Barlow Condensed** for display text (`font-display`), both self-hosted through `next/font`.
+
+shadcn's semantic variables (`--primary`, `--ring` and so on) are mapped onto these tokens. Wrap navy sections in `.surface-navy`: it sets white text and swaps the focus ring to a light blue so it stays visible on navy.
+
+### Brand components (`components/brand`)
+
+| Component | Source artwork |
+| --- | --- |
+| `Logo`, `LogoMark` | Vector paths lifted 1:1 from `VORTEX LOGO FINAL.pdf` |
+| `VortexAccent` | Red and blue angled bands, at the same slant as the logo underline |
+| `IATFBadge` | Clean vector redraw of the raster IATF 16949 stamp on the CV joint box |
+| `CVJointLineArt` | White line-art joint from `CVJoint Box1.pdf`, cropped at the panel edge as printed |
+| `PartIcon`, `PartIconGrid` | The six kit icons from the box side panel |
+| `PatternBg` | Diagonal logo repeat from `plastic bag.pdf` (−45°, measured tile spacing) |
+| `VWatermark` | Cropped grey "V" from the grease tube and box panels |
+
+Static copies for emails, PDFs and OG images live in `public/brand/`: `logo.svg`, `logo-white.svg`, `logo-mark.svg`, `pattern.svg`, `line-art.svg` and `badge.svg`.
+
+### Regenerating brand assets
+
+`scripts/brand/pdf2svg.mjs` is a small PDF content-stream parser. It reads the vector paths out of the Illustrator PDFs, and `scripts/brand/generate.mjs` writes `components/brand/paths.ts`, `public/brand/*.svg` and `app/icon.svg`. Put the PDFs in `./pdf-source/` and run `npm run brand:generate`.
+
+## Project structure
+
+```
+app/            routes: (marketing) (auth) (shop) account admin api, plus design-system (dev only)
+components/     ui (shadcn), brand, shop, account, admin, email
+lib/            auth db email pdf validation rate-limit audit s3, logger.ts, utils.ts
+prisma/         schema.prisma, migrations, seed.ts (Phase 2)
+emails/         React Email templates (Phase 6)
+public/brand/   optimised brand SVGs
+scripts/brand/  PDF to SVG brand asset pipeline
+```
+
+## Conventions
+
+- Prefer Server Components. Use `"use client"` only on interactive leaf components.
+- Never use `console.*`; use `lib/logger.ts`, which redacts secret-looking keys.
+- Never use `any`.
+- Every Server Action validates with Zod, then authenticates, then checks the role before it mutates anything.
+
+## Environment variables
+
+See `.env.example`. Each variable is annotated with the phase that starts using it.
