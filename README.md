@@ -2,7 +2,7 @@
 
 Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.): CV joints, drive shafts and tripods. It replaces www.karovira.com.
 
-> **Status: Phase 5 (Admin portal) is in review.** Phases 1 to 4 delivered the scaffold, brand system, Neon database, EN/FA i18n, auth with RBAC, the bilingual public site, and cart and checkout. Phase 5 adds the Farsi admin portal and the real catalog (22 items from the 1405/08/11 stock report, priced in IRR). Order emails, PDFs and hardening come in Phases 6 and 7.
+> **Status: Phase 6 (Emails & PDFs) is complete.** Phases 1 to 5 delivered the scaffold, brand system, Neon database, EN/FA i18n, auth with RBAC, the bilingual public site, cart and checkout, and the Farsi admin portal with the real IRR catalog (22 items from the 1405/08/11 stock report). Phase 6 adds order emails, status emails, and the invoice and order-form PDFs. Phase 7 (final polish and deploy) is next.
 
 ## Stack
 
@@ -115,6 +115,19 @@ emails/         React Email templates (branded layout, verify, reset)
 public/brand/   optimised brand SVGs + logo-white.png for email
 scripts/brand/  PDF to SVG brand asset pipeline, email PNG export
 ```
+
+## Emails & PDFs (Phase 6)
+
+- **Emails** go through Resend (`lib/email/send.ts`). Each send is logged in `NotificationLog` under an idempotency key, so it is sent at most once. The admin order page lists every email with its status and error, and failed ones get a **send again** button.
+  - **Order placed:** a confirmation goes to the buyer in their language with the invoice PDF attached, and a Farsi notification goes to staff with the warehouse order-form PDF attached. Both are sent after the response (`after()`).
+  - **Status change in admin:** a status-update email goes to the buyer.
+  - **Contact form, email verification and password reset:** as in Phases 2 and 3.
+- **PDFs** use `@react-pdf/renderer` with the Vazirmatn font (`lib/pdf`). react-pdf shapes Persian letters but lays words out left to right, so `PText` lays out Farsi right to left word by word and keeps Latin runs together.
+  - Invoice: `/account/orders/[id]/invoice` (buyer) and `/admin/orders/[id]/invoice?lang=en|fa` (staff).
+  - Order form: `/admin/orders/[id]/order-form` (staff, Farsi, no prices, pick boxes).
+- **Test email:** Admin → تنظیمات (Settings) → ایمیل آزمایشی (Test email) sends a branded email with the latest invoice attached.
+- **Resend setup:** set `RESEND_API_KEY` and `EMAIL_FROM`. With Resend's `onboarding@resend.dev` test sender, mail is only delivered to the Resend account owner's address. Verify a domain at resend.com/domains and send from an address on it to reach customers.
+- **Without `RESEND_API_KEY` in development,** emails and their PDFs are written to `.emails/`.
 
 ## Admin portal (Phase 5, Farsi-only)
 
