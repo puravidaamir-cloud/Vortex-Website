@@ -16,7 +16,7 @@ Next.js e-commerce and B2B ordering platform for **Vortex** (KaroVira Intl. P.S.
 | Email / PDF | Resend and React Email; @react-pdf/renderer *(Phase 6)* |
 | Storage | S3-compatible: R2 or S3 *(Phase 5)* |
 | Validation | Zod, react-hook-form |
-| i18n | next-intl: EN, FR, DE, ES *(scaffolded later)* |
+| i18n | next-intl: English and Farsi (RTL). `/account/*` and `/admin/*` are Farsi-only *(Phase 2)* |
 
 ## Getting started
 
@@ -37,6 +37,28 @@ npm run dev                  # http://localhost:3000
 | `npm run brand:generate` | Regenerates the brand SVGs and path data from `pdf-source/*.pdf` |
 
 > The brief names pnpm. pnpm isn't installed on the development machine, so the project uses npm. To switch, run `corepack enable` then `pnpm import`.
+
+## Database (Neon + Prisma 7)
+
+The repo is linked to Neon project `flat-mud-30659305` (see `.neon`, which is gitignored). To get connection strings on a new machine:
+
+```bash
+npm i -g neon@latest && neon login
+npm run env:pull        # writes DATABASE_URL / DATABASE_URL_UNPOOLED to .env.local
+npm run db:deploy       # apply migrations
+npm run db:seed         # needs SEED_*_PASSWORD in .env.local
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run db:migrate` | `prisma migrate dev`: creates and applies a migration after a schema edit |
+| `npm run db:deploy` | `prisma migrate deploy`: applies pending migrations (CI and production) |
+| `npm run db:seed` | Idempotent seed: 3 categories, 12 products (EN + FA), admin, employee and 2 customers |
+| `npm run db:studio` | Opens Prisma Studio |
+
+- **Prisma 7:** no URL in `schema.prisma`. The CLI reads the direct URL from `prisma.config.ts`. The app connects through the pooled URL using `@prisma/adapter-pg` (`lib/db`). The client is generated into `lib/generated/prisma` (gitignored; `postinstall` regenerates it). Import it as `import { db } from "@/lib/db"`.
+- **i18n data:** base columns (`Product.name`, `Category.name`, …) are English. `ProductTranslation` and `CategoryTranslation` rows hold `fa`.
+- **Seed logins:** `admin@vortex.test` (ADMIN), `staff@vortex.test` (EMPLOYEE), `buyer@vortex.test` and `buyer2@vortex.test` (CUSTOMER; `buyer2` is left unverified). Passwords are the `SEED_*_PASSWORD` values in your `.env.local`.
 
 ## Design system
 

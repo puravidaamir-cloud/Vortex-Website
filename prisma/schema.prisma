@@ -1,0 +1,367 @@
+// Vortex data model. Spec: brief §4, with the Phase 2 update (EN + FA locales).
+//
+// Prisma 7: the connection URL is not in this file. The CLI reads the direct
+// (non-pooled) URL from prisma.config.ts, and the app connects through the
+// pooled URL with the pg driver adapter (lib/db/index.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  CUSTOMER
+  EMPLOYEE
+  ADMIN
+}
+
+/// Site locales. English is the canonical language of the base columns
+/// (Product.name, Category.name, …); translation rows override per locale.
+enum Locale {
+  en
+  fa
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum AddressType {
+  BILLING
+  SHIPPING
+}
+
+enum NotificationType {
+  VERIFY_EMAIL
+  PASSWORD_RESET
+  ORDER_CONFIRMATION
+  STAFF_ORDER_NOTIFICATION
+  ORDER_STATUS_UPDATE
+  PRICE_UPDATE
+  CONTACT_FORM
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// ─── Users & Auth.js ────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique // always stored lower-cased
+  passwordHash  String?
+  name          String?
+  company       String?
+  phone         String?
+  image         String? // required by the Auth.js Prisma adapter
+  role          Role      @default(CUSTOMER)
+  /// Language for transactional emails sent to this user.
+  locale        Locale    @default(en)
+  emailVerified DateTime?
+  /// Deactivated users cannot sign in (admin → customers → deactivate).
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts            Account[]
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  addresses           Address[]
+  orders              Order[]
+  cart                Cart?
+  priceChanges        PriceHistory[]
+  auditLogs           AuditLog[]
+
+  @@index([role])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Email verification tokens (valid 24h). `token` holds a SHA-256 hash of the
+/// value emailed to the user, never the raw token.
+model VerificationToken {
+  identifier String // email address
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+/// Password reset tokens (valid 1h, single use). `tokenHash` is a SHA-256 hash
+/// of the emailed token; `usedAt` is set when the token is consumed.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── Catalog ────────────────────────────────────────────────────────────────
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translations CategoryTranslation[]
+  products     Product[]
+}
+
+model CategoryTranslation {
+  categoryId  String
+  locale      Locale
+  name        String
+  description String?
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, locale])
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  sku            String   @unique
+  slug           String   @unique
+  name           String
+  categoryId     String
+  description    String?
+  /// Technical specs as { key: value }, e.g. { "outerSpline": 25 }. Keys are
+  /// stable identifiers; the UI translates their labels.
+  specs          Json     @default("{}")
+  /// Vehicle fitment as [{ make, model, years }].
+  fitment        Json     @default("[]")
+  certifications String[] @default([])
+  /// Storage keys or URLs (S3/R2 from Phase 5).
+  images         String[] @default([])
+  price          Decimal  @db.Decimal(12, 2)
+  currency       String   @default("USD") @db.Char(3)
+  stock          Int      @default(0)
+  active         Boolean  @default(true)
+  featured       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category     Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  translations ProductTranslation[]
+  priceHistory PriceHistory[]
+  orderItems   OrderItem[]
+  cartItems    CartItem[]
+
+  @@index([categoryId, active])
+  @@index([active, featured])
+}
+
+model ProductTranslation {
+  productId   String
+  locale      Locale
+  name        String
+  description String?
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([productId, locale])
+}
+
+/// Audit trail for every price change (brief §5, §8).
+model PriceHistory {
+  id              String   @id @default(cuid())
+  productId       String
+  oldPrice        Decimal  @db.Decimal(12, 2)
+  newPrice        Decimal  @db.Decimal(12, 2)
+  changedByUserId String?
+  changedAt       DateTime @default(now())
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  changedBy User?   @relation(fields: [changedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([productId, changedAt])
+}
+
+// ─── Ordering ───────────────────────────────────────────────────────────────
+
+model Address {
+  id          String      @id @default(cuid())
+  userId      String
+  type        AddressType
+  fullName    String
+  company     String?
+  line1       String
+  line2       String?
+  city        String
+  region      String?
+  postalCode  String?
+  country     String      @db.Char(2) // ISO 3166-1 alpha-2
+  phone       String?
+  isDefault   Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  userId          String
+  status          OrderStatus @default(PENDING)
+  currency        String      @default("USD") @db.Char(3)
+  subtotal        Decimal     @db.Decimal(12, 2)
+  tax             Decimal     @default(0) @db.Decimal(12, 2)
+  shipping        Decimal     @default(0) @db.Decimal(12, 2)
+  total           Decimal     @db.Decimal(12, 2)
+  poNumber        String?
+  notes           String?
+  /// Address snapshots taken at checkout, so later edits don't rewrite history.
+  shippingAddress Json
+  billingAddress  Json
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user          User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items         OrderItem[]
+  notifications NotificationLog[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id                String  @id @default(cuid())
+  orderId           String
+  productId         String
+  skuSnapshot       String
+  nameSnapshot      String
+  unitPriceSnapshot Decimal @db.Decimal(12, 2)
+  quantity          Int
+  lineTotal         Decimal @db.Decimal(12, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+/// Server-side cart for signed-in buyers (brief §7). Guests use localStorage.
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+}
+
+model CartItem {
+  cartId    String
+  productId String
+  quantity  Int
+  addedAt   DateTime @default(now())
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([cartId, productId])
+}
+
+// ─── Operations ─────────────────────────────────────────────────────────────
+
+/// One row per email send attempt. `idempotencyKey` (e.g. "order-confirmation:<orderId>")
+/// stops duplicates; failed rows are retried.
+model NotificationLog {
+  id             String             @id @default(cuid())
+  idempotencyKey String             @unique
+  orderId        String?
+  type           NotificationType
+  recipient      String
+  status         NotificationStatus @default(PENDING)
+  attempts       Int                @default(0)
+  providerId     String? // Resend message id
+  error          String?
+  sentAt         DateTime?
+  createdAt      DateTime           @default(now())
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([status, createdAt])
+}
+
+/// Every price change and order status change (brief §5) plus other staff actions.
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  action      String // e.g. "product.price.update", "order.status.update"
+  entity      String // e.g. "Product", "Order"
+  entityId    String
+  diff        Json?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([actorUserId, createdAt])
+  @@index([createdAt])
+}
+
+/// Site settings as key → JSON value: "notifications", "company", "commerce" (tax/shipping rules).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
