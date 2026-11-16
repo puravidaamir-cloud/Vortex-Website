@@ -3,7 +3,8 @@
  * `pdf-source/موجودی ورتکس به تاریخ 1405.08.11.pdf` (22 items, stock from the
  * «کلی» column), categories, 1 admin, 1 employee, 2 customers, default settings.
  *
- * Idempotent (`npm run db:seed`):
+ * Idempotent (`npm run db:seed`). Products are matched by slug, so SKU changes
+ * update the existing rows in place:
  *  - New products are created with their stock and NO price (staff set prices in /admin).
  *  - Re-running updates names, specs and categories, but never overwrites a
  *    price or stock level staff have since changed.
@@ -235,10 +236,12 @@ async function main() {
       featured: p.featured ?? false,
     };
     const row = await db.product.upsert({
-      where: { sku: p.sku },
+      // Matched by slug (stable), not sku, so a changed SKU renames the existing
+      // row instead of creating a duplicate and retiring the old one.
+      where: { slug: p.slug },
       // Price starts empty; stock from the report. Neither is touched on re-runs.
       create: { sku: p.sku, ...descriptive, price: null, stock: p.stock },
-      update: descriptive,
+      update: { sku: p.sku, ...descriptive },
     });
     const fa = { name: p.fa, description: DESC[p.desc].fa };
     await db.productTranslation.upsert({
