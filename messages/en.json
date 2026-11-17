@@ -43,16 +43,7 @@
     "hero": {
       "scrollHint": "Scroll to look inside",
       "caption": "Inside a Vortex drive shaft",
-      "stageLabel": "Exploded view of a drive shaft: outer CV joint, cage and balls, boots, shaft, tripod and inner joint.",
-      "parts": {
-        "outerJoint": "Outer CV joint",
-        "outerCage": "Cage and balls",
-        "outerBoot": "Outer boot",
-        "shaft": "Shaft",
-        "innerBoot": "Inner boot",
-        "innerTripod": "Tripod",
-        "innerJoint": "Inner joint"
-      }
+      "stageLabel": "A Vortex drive shaft, assembled, then taken apart to show every component, then a close-up of the CV joint."
     },
     "images": {
       "quality": "Vortex CV joints at quality inspection",

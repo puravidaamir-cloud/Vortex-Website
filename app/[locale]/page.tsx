@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { IATFBadge, VortexAccent } from "@/components/brand";
 import { KitContents } from "@/components/catalog/KitContents";
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { DriveShaftHero, type ShaftPart, type ShaftPartId } from "@/components/home/DriveShaftHero";
+import { DriveShaftHero, type HeroFrames } from "@/components/home/DriveShaftHero";
 import { HoverLift, Reveal } from "@/components/motion/Reveal";
 import { JsonLd } from "@/components/site/JsonLd";
 import { SitePhoto } from "@/components/site/SitePhoto";
@@ -14,17 +14,6 @@ import { alternatesFor, siteUrl } from "@/i18n/paths";
 import { isAppLocale, type AppLocale } from "@/i18n/routing";
 import { getCategories, getFeaturedProducts } from "@/lib/catalog/queries";
 import { categoryImage, siteImage } from "@/lib/images/site";
-
-/** Drive shaft parts, outer (wheel) side first. Labels come from Home.hero.parts. */
-const HERO_PARTS = [
-  ["heroOuterJoint", "outerJoint"],
-  ["heroOuterCage", "outerCage"],
-  ["heroOuterBoot", "outerBoot"],
-  ["heroShaft", "shaft"],
-  ["heroInnerBoot", "innerBoot"],
-  ["heroInnerTripod", "innerTripod"],
-  ["heroInnerJoint", "innerJoint"],
-] as const satisfies readonly (readonly [ShaftPartId, string])[];
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
@@ -39,10 +28,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const [t, categories, featured] = await Promise.all([getTranslations("Home"), getCategories(locale), getFeaturedProducts(locale, 4)]);
   const shownCategories = categories.filter((c) => c.productCount > 0);
   const arrow = <ArrowRight className="rtl:-scale-x-100" aria-hidden />;
-  const parts: ShaftPart[] = HERO_PARTS.map(([id, key]) => {
-    const image = siteImage(id);
-    return { id, label: t(`hero.parts.${key}`), src: image.exists ? image.src : null };
-  });
+  const frames: HeroFrames = {
+    assembled: siteImage("heroShaftAssembled"),
+    exploded: siteImage("heroShaftExploded"),
+    closeup: siteImage("heroShaftCloseup"),
+  };
 
   return (
     <main className="flex flex-1 flex-col">
@@ -57,17 +47,17 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         }}
       />
 
-      {/* Hero: the drive shaft comes apart as the page scrolls. */}
-      <DriveShaftHero parts={parts} stageLabel={t("hero.stageLabel")} scrollHint={t("hero.scrollHint")} caption={t("hero.caption")}>
+      {/* Hero: scroll-driven photo sequence, assembled → exploded → close-up and back. */}
+      <DriveShaftHero frames={frames} stageLabel={t("hero.stageLabel")} scrollHint={t("hero.scrollHint")} caption={t("hero.caption")}>
         <p className="eyebrow">{t("eyebrow")}</p>
-        <h1 className="font-display text-4xl leading-[1.05] font-semibold text-navy sm:text-5xl">{t("title")}</h1>
+        <h1 className="font-display text-4xl leading-[1.05] font-semibold text-white sm:text-5xl">{t("title")}</h1>
         <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">{t("body")}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link href="/products" className={buttonVariants({ variant: "cta", size: "lg" })}>
             {t("browse")}
             {arrow}
           </Link>
-          <Link href="/register" className={buttonVariants({ variant: "outline", size: "lg" })}>
+          <Link href="/register" className={buttonVariants({ variant: "outline-inverse", size: "lg" })}>
             {t("openAccount")}
           </Link>
         </div>

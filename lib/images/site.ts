@@ -12,14 +12,12 @@ import path from "node:path";
  * aspect ratio, so a photo with a different ratio is cropped to fit.
  */
 export const SITE_IMAGES = {
-  // Homepage hero: transparent PNG cut-outs, side view, shaft axis horizontal.
-  heroOuterJoint: { src: "/images/hero/hero-shaft-outer-joint.png", width: 920, height: 800 },
-  heroOuterCage: { src: "/images/hero/hero-shaft-outer-cage.png", width: 320, height: 520 },
-  heroOuterBoot: { src: "/images/hero/hero-shaft-outer-boot.png", width: 540, height: 600 },
-  heroShaft: { src: "/images/hero/hero-shaft-bar.png", width: 1440, height: 160 },
-  heroInnerBoot: { src: "/images/hero/hero-shaft-inner-boot.png", width: 540, height: 600 },
-  heroInnerTripod: { src: "/images/hero/hero-shaft-inner-tripod.png", width: 320, height: 520 },
-  heroInnerJoint: { src: "/images/hero/hero-shaft-inner-joint.png", width: 920, height: 760 },
+  // Homepage hero: scroll sequence (frames 1 → 2 → 3 → 2 → 1). Transparent PNGs, shaft
+  // horizontal and spanning the full width. Width/height must match the file's ratio:
+  // each frame is drawn at full stage width. For sharp results export at 2400px+ wide.
+  heroShaftAssembled: { src: "/images/hero/shaft-1.png", width: 1417, height: 472 },
+  heroShaftExploded: { src: "/images/hero/shaft-2.png", width: 669, height: 373 },
+  heroShaftCloseup: { src: "/images/hero/shaft-3.png", width: 669, height: 373 },
 
   // Homepage sections.
   homeQuality: { src: "/images/home/quality.jpg", width: 1600, height: 1200 },
