@@ -91,6 +91,8 @@ export function DriveShaftHero({
   // The glow brightens and widens on the close-up, so the hero shot pops hardest.
   const glowOpacity = useTransform(p, [0, b1, c0, 1], [0.75, 1, 1, 0.75]);
   const glowScale = useTransform(p, [0, b1, c0, 1], [1, 1.15, 1.15, 1]);
+  // Parallax: the glow drifts slower than the scroll, behind the pinned photos.
+  const glowY = useTransform(p, [0, 1], ["-8%", "8%"]);
   const hintOpacity = useTransform(p, [0, 0.08], [1, 0]);
   const captionOpacity = useTransform(p, [a0, a1, d0, d1], [0, 1, 1, 0]);
 
@@ -101,7 +103,7 @@ export function DriveShaftHero({
           // pb-10 offsets the site header above the hero, so the first screen shows everything.
           "relative flex flex-col items-center gap-6 overflow-hidden px-4 pt-8 pb-10 sm:px-6 lg:px-8",
           "bg-[radial-gradient(120%_80%_at_50%_100%,var(--color-navy-700)_0%,var(--color-navy)_55%,var(--color-navy-900)_100%)]",
-          reduce ? "min-h-[min(100svh,56rem)]" : "sticky top-0 h-svh",
+          reduce ? "min-h-[min(100svh,56rem)]" : "sticky top-16 h-[calc(100svh-4rem)]",
         )}
       >
         <div className="flex max-w-3xl flex-col items-center gap-5 text-center">{children}</div>
@@ -109,7 +111,7 @@ export function DriveShaftHero({
         {/* Photo stage: fills the space left under the text, so it fits any screen. */}
         <div role="img" aria-label={stageLabel} className="relative min-h-56 w-full max-w-6xl flex-1">
           {/* Glow: a wide soft halo plus a brighter core, behind the photos. */}
-          <m.div aria-hidden style={{ opacity: glowOpacity, scale: glowScale }} className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <m.div aria-hidden style={{ opacity: glowOpacity, scale: glowScale, y: glowY }} className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="absolute h-[70%] w-[85%] rounded-[100%] bg-brand-blue/35 blur-3xl sm:blur-[96px]" />
             <div className="absolute h-[38%] w-[55%] rounded-[100%] bg-brand-blue-200/25 blur-2xl sm:blur-[64px]" />
           </m.div>

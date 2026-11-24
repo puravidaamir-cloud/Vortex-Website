@@ -56,6 +56,19 @@ export function SettingsForm({ initial }: { initial: SettingsInput }) {
           <Field id={`${id}-ph`} label={t("phone")}>
             <Input id={`${id}-ph`} type="tel" dir="ltr" value={form.company.phone} onChange={(e) => company("phone", e.target.value)} className="h-10 bg-white" />
           </Field>
+          <Field id={`${id}-wa`} label={t("whatsapp")} hint={t("whatsappHint")}>
+            <Input
+              id={`${id}-wa`}
+              type="tel"
+              dir="ltr"
+              inputMode="tel"
+              placeholder="+98 912 345 6789"
+              value={form.company.whatsapp}
+              aria-invalid={inv("company.whatsapp")}
+              onChange={(e) => company("whatsapp", e.target.value)}
+              className="h-10 bg-white"
+            />
+          </Field>
           <Field id={`${id}-ad`} label={t("address")}>
             <textarea id={`${id}-ad`} rows={3} dir="auto" value={form.company.address} onChange={(e) => company("address", e.target.value)} className={area} />
           </Field>

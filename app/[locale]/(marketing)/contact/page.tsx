@@ -20,10 +20,10 @@ export default async function ContactPage() {
   return (
     <main className="flex flex-1 flex-col bg-paper">
       <PageHero title={t("title")} lead={t("lead")} />
-      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[2fr_1fr] lg:px-8">
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[2fr_1fr] lg:px-8 lg:py-20">
         <ContactForm />
         <aside className="flex flex-col gap-6">
-          <div className="rounded-xl bg-white p-6 ring-1 ring-foreground/10">
+          <div className="rounded-3xl bg-white p-7 shadow-[0_20px_50px_-30px_rgba(11,37,69,0.35)] ring-1 ring-foreground/10">
             <h2 className="font-display text-xl font-semibold text-navy">{t("companyTitle")}</h2>
             {/* Company details come from the admin settings (Phase 5); blank values are hidden. */}
             <address className="mt-3 flex flex-col gap-1 text-sm not-italic text-muted-foreground">
@@ -32,6 +32,13 @@ export default async function ContactPage() {
                 <p dir="ltr" className="text-start">
                   <a className="text-brand-blue hover:underline" href={`mailto:${company.email}`}>
                     {company.email}
+                  </a>
+                </p>
+              )}
+              {company.whatsapp && (
+                <p>
+                  <a className="font-semibold text-brand-blue hover:underline" href={`https://wa.me/${company.whatsapp}`} target="_blank" rel="noopener noreferrer">
+                    {t("whatsapp")}
                   </a>
                 </p>
               )}
@@ -44,7 +51,7 @@ export default async function ContactPage() {
               )}
             </address>
           </div>
-          <div className="rounded-xl bg-white p-6 ring-1 ring-foreground/10">
+          <div className="rounded-3xl bg-white p-7 shadow-[0_20px_50px_-30px_rgba(11,37,69,0.35)] ring-1 ring-foreground/10">
             <h2 className="font-display text-xl font-semibold text-navy">{t("tradeTitle")}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{t("tradeBody")}</p>
             <Link href="/login" className={buttonVariants({ variant: "default", className: "mt-4" })}>

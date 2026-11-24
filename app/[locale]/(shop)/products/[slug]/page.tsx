@@ -15,6 +15,7 @@ import { alternatesFor, localizedUrl, siteUrl } from "@/i18n/paths";
 import { isAppLocale, type AppLocale } from "@/i18n/routing";
 import { getProduct, getProductSlugs, getRelatedProducts, type SpecValue } from "@/lib/catalog/queries";
 import { toPersianDigits } from "@/lib/catalog/search";
+import { openGraphBase } from "@/lib/seo";
 
 /** Prerender every active product in both languages; new products render on demand. */
 export async function generateStaticParams() {
@@ -53,7 +54,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/products
     title: `${product.name} (${product.sku})`,
     description: product.description ?? undefined,
     alternates: alternatesFor(locale, `/products/${slug}`),
-    openGraph: { title: product.name, description: product.description ?? undefined, type: "website" },
+    openGraph: {
+      ...openGraphBase(locale, !product.images[0]),
+      title: product.name,
+      description: product.description ?? undefined,
+      ...(product.images[0] ? { images: [{ url: product.images[0], alt: product.name }] } : {}),
+    },
   };
 }
 

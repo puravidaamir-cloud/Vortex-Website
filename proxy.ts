@@ -53,5 +53,6 @@ export default auth((req) => {
 
 export const config = {
   // Everything except API routes, Next internals and files with an extension.
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // Generated share images (opengraph-image) are served as-is: no locale redirect, so crawlers get the PNG directly.
+  matcher: ["/((?!api|_next|_vercel|.*opengraph-image|.*\\..*).*)"],
 };

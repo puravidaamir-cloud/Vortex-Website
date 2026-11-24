@@ -8,7 +8,8 @@
     "home": "Vortex home",
     "login": "Buyer login",
     "register": "Open a trade account",
-    "legal": "The Vortex and V trademarks are owned by KaroVira Intl. P.S."
+    "legal": "The Vortex and V trademarks are owned by KaroVira Intl. P.S.",
+    "whatsapp": "Chat with Vortex on WhatsApp"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -47,10 +48,28 @@
     },
     "images": {
       "quality": "Vortex CV joints at quality inspection",
-      "trade": "Vortex cartons ready for dispatch to trade customers"
+      "trade": "Vortex cartons ready for dispatch to trade customers",
+      "shaftAssembled": "Assembled Vortex drive shaft",
+      "shaftExploded": "Vortex drive shaft taken apart, showing every component"
     },
     "tradeEyebrow": "Trade accounts",
-    "qualityEyebrow": "IATF 16949"
+    "qualityEyebrow": "IATF 16949",
+    "showcase": {
+      "filterLabel": "Filter parts by category",
+      "featured": "Featured",
+      "shown": "{count, plural, one {# part shown} other {# parts shown}}",
+      "viewCategory": "All {category}"
+    },
+    "trust": {
+      "eyebrow": "Why workshops choose Vortex",
+      "title": "Certified parts. Complete kits. One supplier.",
+      "body": "Every part is made under IATF 16949, the quality standard of the automotive industry, and ships ready to fit.",
+      "certified": "IATF 16949 certified manufacturing",
+      "products": "Parts in the catalog",
+      "categories": "Product lines",
+      "makes": "Car makes covered",
+      "kit": "Parts in every CV joint kit"
+    }
   },
   "Auth": {
     "fields": {
@@ -446,7 +465,8 @@
     },
     "tradeTitle": "Trade customers",
     "tradeBody": "Already have an account? Sign in to see prices and order online.",
-    "companyTitle": "KaroVira Intl. P.S."
+    "companyTitle": "KaroVira Intl. P.S.",
+    "whatsapp": "Chat on WhatsApp"
   },
   "Cart": {
     "metaTitle": "Your cart",
@@ -792,7 +812,9 @@
       "sendTest": "Send test email",
       "testSent": "Test email sent to {email}.",
       "testPreviewed": "No RESEND_API_KEY: the email was written to .emails/ instead of being sent.",
-      "testFailed": "Sending failed: {error}"
+      "testFailed": "Sending failed: {error}",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "International format with country code. Leave empty to hide the WhatsApp button on the website."
     },
     "audit": {
       "order_create": "Order placed",

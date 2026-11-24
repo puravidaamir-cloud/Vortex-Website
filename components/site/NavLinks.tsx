@@ -72,7 +72,7 @@ export function MobileMenu({
       >
         {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
       </button>
-      <nav id={panelId} aria-label={label} hidden={!open} className="absolute inset-x-0 top-16 z-40 border-b bg-white shadow-md">
+      <nav id={panelId} aria-label={label} hidden={!open} className="absolute inset-x-0 top-full z-40 border-b bg-white shadow-md">
         <ul className="mx-auto flex max-w-7xl flex-col px-4 py-2">
           {items.map((item) => (
             <li key={item.href}>

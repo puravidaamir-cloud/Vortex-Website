@@ -47,7 +47,7 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl bg-white px-6 py-12 text-center ring-1 ring-foreground/10" role="status">
+      <div className="flex flex-col items-center gap-3 rounded-3xl bg-white px-6 py-12 text-center shadow-[0_24px_60px_-34px_rgba(11,37,69,0.4)] ring-1 ring-foreground/10" role="status">
         <MailCheck className="size-10 text-brand-blue" aria-hidden />
         <h2 className="font-display text-2xl font-semibold text-navy">{t("sentTitle")}</h2>
         <p className="max-w-md text-sm text-muted-foreground">{t("sentBody", sent)}</p>
@@ -56,7 +56,7 @@ export function ContactForm() {
   }
 
   return (
-    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-4 rounded-xl bg-white p-6 ring-1 ring-foreground/10 sm:p-8">
+    <form method="post" onSubmit={onSubmit} noValidate className="flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-[0_24px_60px_-34px_rgba(11,37,69,0.4)] ring-1 ring-foreground/10 sm:p-10">
       {error && <Notice tone="error">{t(`errors.${error}`)}</Notice>}
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label={t("fields.name")} autoComplete="name" error={errors.name} {...form.register("name")} />

@@ -28,7 +28,7 @@ export default function SettingsPage() {
             <AdminHeader title={t("title")} />
             <SettingsForm
               initial={{
-                company: { legalName: str(company.legalName) || "KaroVira Intl. P.S.", email: str(company.email), phone: str(company.phone), address: str(company.address) },
+                company: { legalName: str(company.legalName) || "KaroVira Intl. P.S.", email: str(company.email), phone: str(company.phone), address: str(company.address), whatsapp: str(company.whatsapp) },
                 staffEmails: Array.isArray(notifications.staffEmails) ? notifications.staffEmails.filter((e) => typeof e === "string").join("\n") : "",
                 taxRatePercent: str(commerce.taxRatePercent) || "0",
                 flatShipping: str(commerce.flatShipping) || "0",

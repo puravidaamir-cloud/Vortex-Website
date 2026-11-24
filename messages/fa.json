@@ -8,7 +8,8 @@
     "home": "صفحه اصلی ورتکس",
     "login": "ورود خریداران",
     "register": "افتتاح حساب تجاری",
-    "legal": "علائم تجاری Vortex و V متعلق به KaroVira Intl. P.S. است."
+    "legal": "علائم تجاری Vortex و V متعلق به KaroVira Intl. P.S. است.",
+    "whatsapp": "گفتگو با ورتکس در واتس‌اپ"
   },
   "LanguageSwitcher": {
     "label": "زبان",
@@ -47,10 +48,28 @@
     },
     "images": {
       "quality": "سرپلوس‌های ورتکس در کنترل کیفیت",
-      "trade": "کارتن‌های ورتکس آماده ارسال برای مشتریان تجاری"
+      "trade": "کارتن‌های ورتکس آماده ارسال برای مشتریان تجاری",
+      "shaftAssembled": "پلوس کامل ورتکس",
+      "shaftExploded": "پلوس ورتکس به‌صورت بازشده با نمایش همه قطعات"
     },
     "tradeEyebrow": "حساب تجاری",
-    "qualityEyebrow": "IATF 16949"
+    "qualityEyebrow": "IATF 16949",
+    "showcase": {
+      "filterLabel": "فیلتر قطعات بر اساس گروه",
+      "featured": "منتخب",
+      "shown": "{count, plural, one {# قطعه نمایش داده شده} other {# قطعه نمایش داده شده}}",
+      "viewCategory": "همه {category}"
+    },
+    "trust": {
+      "eyebrow": "چرا تعمیرگاه‌ها ورتکس را انتخاب می‌کنند",
+      "title": "قطعات دارای گواهی. کیت کامل. یک تأمین‌کننده.",
+      "body": "همه قطعات تحت استاندارد IATF 16949، استاندارد کیفیت صنعت خودرو، تولید می‌شوند و آماده نصب ارسال می‌شوند.",
+      "certified": "تولید با گواهی IATF 16949",
+      "products": "قطعه در کاتالوگ",
+      "categories": "گروه محصول",
+      "makes": "برند خودرو",
+      "kit": "قطعه در هر کیت سرپلوس"
+    }
   },
   "Auth": {
     "fields": {
@@ -446,7 +465,8 @@
     },
     "tradeTitle": "مشتریان تجاری",
     "tradeBody": "حساب دارید؟ برای مشاهده قیمت‌ها و سفارش آنلاین وارد شوید.",
-    "companyTitle": "KaroVira Intl. P.S."
+    "companyTitle": "KaroVira Intl. P.S.",
+    "whatsapp": "گفتگو در واتس‌اپ"
   },
   "Cart": {
     "metaTitle": "سبد خرید",
@@ -792,7 +812,9 @@
       "sendTest": "ارسال ایمیل آزمایشی",
       "testSent": "ایمیل آزمایشی به {email} ارسال شد.",
       "testPreviewed": "RESEND_API_KEY تنظیم نشده است: ایمیل به‌جای ارسال در پوشه ‎.emails ذخیره شد.",
-      "testFailed": "ارسال ناموفق بود: {error}"
+      "testFailed": "ارسال ناموفق بود: {error}",
+      "whatsapp": "شماره واتس‌اپ",
+      "whatsappHint": "با کد کشور وارد کنید، مثلاً ‎+98 912 345 6789‎. اگر خالی بماند، دکمه واتس‌اپ در سایت نمایش داده نمی‌شود."
     },
     "audit": {
       "order_create": "ثبت سفارش",

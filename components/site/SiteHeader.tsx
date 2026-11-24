@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { HeaderShell } from "@/components/site/HeaderShell";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/components/brand";
 import { LanguageSwitcher, LanguageSwitcherFallback } from "@/components/site/LanguageSwitcher";
@@ -19,7 +20,7 @@ export async function SiteHeader() {
     { href: "/contact", label: tNav("contact") },
   ];
   return (
-    <header className="relative z-30 border-b bg-white">
+    <HeaderShell>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
@@ -52,7 +53,7 @@ export async function SiteHeader() {
           </MobileMenu>
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }
 

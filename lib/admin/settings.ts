@@ -13,6 +13,12 @@ const schema = z.object({
     email: z.union([z.literal(""), z.email()]),
     phone: z.string().trim().max(40),
     address: z.string().trim().max(500),
+    // International format; spaces, dashes and brackets are allowed and stripped on save.
+    whatsapp: z
+      .string()
+      .trim()
+      .max(32)
+      .refine((v) => v === "" || /^\+?[\d\s()-]{8,}$/.test(v) && v.replace(/\D/g, "").length >= 8),
   }),
   staffEmails: z.string().max(2000),
   taxRatePercent: z.string().max(10),
@@ -43,7 +49,14 @@ export async function saveSettingsAction(input: SettingsInput): Promise<Settings
   const current = await db.setting.findUnique({ where: { key: "commerce" } });
   const commerceBase = current?.value && typeof current.value === "object" && !Array.isArray(current.value) ? current.value : {};
   const values = {
-    company: { legalName: d.company.legalName, brand: "Vortex", email: d.company.email, phone: d.company.phone, address: d.company.address },
+    company: {
+      legalName: d.company.legalName,
+      brand: "Vortex",
+      email: d.company.email,
+      phone: d.company.phone,
+      address: d.company.address,
+      whatsapp: d.company.whatsapp.replace(/\D/g, ""),
+    },
     notifications: { staffEmails: [...new Set(emails.map((e) => e.toLowerCase()))] },
     commerce: { ...commerceBase, currency: "IRR", taxRatePercent: tax || "0", flatShipping: shipping || "0" },
   };
